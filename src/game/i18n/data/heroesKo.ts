@@ -101,7 +101,7 @@ const HEROES: [string, string, string][] = [
   ['delta', '델타', '균열 방랑자'],
   ['serafina', '세라피나', '치유광의 대주교'],
   // star 4
-  ['musashi', '무사시', '이도류'],
+  ['musashi', '무사시', '이천일류'],
   ['hild', '힐드', '발키리'],
   ['shaolan', '샤오란', '창룡'],
   ['iris', '이리스', '무지갯빛'],
