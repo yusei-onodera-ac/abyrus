@@ -45,7 +45,7 @@ export const allianceZhHans: DataTexts = {
     raid_wasteland: { description: '栖息在沙尘深处的女王蝎。毒尾能打乱阵形。' },
     raid_frostpeak: { description: '冰封山岭之王，白银之虎。每一击都很沉重。' },
     raid_ruins: { description: '沉睡在古老遗迹中的骸骨之龙。这将是一场持久战。' },
-    raid_twilight: { description: '奔驰在黑暗中的巨狼。你跟得上它的速度吗？' },
+    raid_twilight: { description: '疾驰在黑暗中的巨狼。你跟得上它的速度吗？' },
   },
   allianceDonation: {
     gold: { label: '金币' },
