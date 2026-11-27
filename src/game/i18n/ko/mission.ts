@@ -23,7 +23,7 @@ export const mission: Partial<Part<'mission'>> = {
   'mission.eventQuest.exchangeTimeLeft': '교환 기간  {leftText} 남음',
   'mission.eventQuest.period': '진행 기간  {formatDateTime} ~ {formatDateTime2}',
   'mission.eventQuest.exchangeUntil': '교환소와 보상은 {formatDateTime}까지',
-  'mission.eventQuest.firstClear': '첫 클리어',
+  'mission.eventQuest.firstClear': '최초',
   'mission.eventQuest.likeQuestFloor': '퀘스트 {likeStage}층 정도의 난이도',
   'mission.eventQuest.eventEnded': '이벤트가 종료되었습니다',
   'mission.eventQuest.challenge': '도전',
