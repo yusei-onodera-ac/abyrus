@@ -80,7 +80,7 @@ export const worldZhHans: DataTexts = {
     easy: { name: '初级' },
     normal: { name: '中级' },
     hard: { name: '高级' },
-    expert: { name: '超级', note: '★5·Lv.100的队伍才勉强能打赢' },
+    expert: { name: '超级', note: '★5·Lv100的队伍才勉强能打赢' },
   },
   // by day: 0 = Sunday ... 6 = Saturday (the theme is also a row of the weekly list, so it stays short)
   weekdayDungeon: {
