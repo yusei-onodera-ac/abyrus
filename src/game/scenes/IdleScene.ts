@@ -1,6 +1,6 @@
 import { IDLE_AD_BOOSTS_PER_DAY, IDLE_AD_BOOST_HOURS, IDLE_BASE_CAP_HOURS } from '../data/idle';
 import { PREMIUM } from '../data/premium';
-import { AdSystem } from '../systems/AdSystem';
+import { AdSystem, ADS_ENABLED } from '../systems/AdSystem';
 import { IdleSystem } from '../systems/IdleSystem';
 import { PremiumSystem } from '../systems/PremiumSystem';
 import { SaveSystem } from '../systems/SaveSystem';
@@ -25,8 +25,9 @@ function formatHours(hours: number): string {
 }
 
 /** 放置報酬: coins and 素材 pile up while the player is away (up to a cap that the
- *  プレミアムパス raises) and are taken here. A watched ad moves the clock an hour
- *  ahead, a few times a day. */
+ *  プレミアムパス raises) and are taken here. With ads connected (ADS_ENABLED), a
+ *  watched ad moves the clock an hour ahead, a few times a day; v1 ships without ads,
+ *  so the button is not shown. */
 export class IdleScene extends InboxScene {
   protected get screenTitle(): string {
     return t('home.idleRewards');
@@ -99,9 +100,8 @@ export class IdleScene extends InboxScene {
   private actionCard(): InboxCard {
     const guard = () => this.scroll.isTap();
     const preview = IdleSystem.preview(this.save);
-    const left = IdleSystem.adBoostsLeft(this.save);
-    const gateway = AdSystem.getGateway();
-    const height = 232;
+    // v1 has no ads: the card is just the claim button (the ad button's room is dropped with it).
+    const height = ADS_ENABLED ? 232 : 124;
     const container = this.add.container(0, 0);
     container.add(buildCardPanel(this, CARD_WIDTH, height));
 
@@ -109,11 +109,15 @@ export class IdleScene extends InboxScene {
     claim.setEnabled(preview.hours >= 1 / 60);
     container.add(claim);
 
-    const canAd = left > 0 && !preview.full;
-    const sub = preview.full ? t('home.idle.storageIsFull') : left === 0 ? t('home.idle.noBoostsLeftToday') : t('home.idle.boostsLeft', { left, perDay: IDLE_AD_BOOSTS_PER_DAY }) + (gateway.isTest ? t('home.idle.testAd') : '');
-    const ad = new Button(this, CARD_WIDTH / 2, 160, CARD_WIDTH - PAD * 2, 84, t('home.idle.watchAdH', { IDLE_AD_BOOST_HOURS }), () => this.watchAd(), { variant: 'wood', fontSize: '28px', subLabel: sub, guard });
-    ad.setEnabled(canAd);
-    container.add(ad);
+    if (ADS_ENABLED) {
+      const left = IdleSystem.adBoostsLeft(this.save);
+      const gateway = AdSystem.getGateway();
+      const canAd = left > 0 && !preview.full;
+      const sub = preview.full ? t('home.idle.storageIsFull') : left === 0 ? t('home.idle.noBoostsLeftToday') : t('home.idle.boostsLeft', { left, perDay: IDLE_AD_BOOSTS_PER_DAY }) + (gateway.isTest ? t('home.idle.testAd') : '');
+      const ad = new Button(this, CARD_WIDTH / 2, 160, CARD_WIDTH - PAD * 2, 84, t('home.idle.watchAdH', { IDLE_AD_BOOST_HOURS }), () => this.watchAd(), { variant: 'wood', fontSize: '28px', subLabel: sub, guard });
+      ad.setEnabled(canAd);
+      container.add(ad);
+    }
     return { container, height };
   }
 
