@@ -12,6 +12,8 @@ import { AllianceService } from '../../src/game/alliance/AllianceService';
 import { LocalAllianceBackend } from '../../src/game/alliance/LocalAllianceBackend';
 import { setLanguage, isLanguage } from '../../src/game/i18n';
 import { getBuilding, type BuildingKind } from '../../src/game/data/village';
+import { staminaMaxFor } from '../../src/game/data/playerLevel';
+import { allianceStaminaBonus } from '../../src/game/data/alliance';
 import type { EquipSlot, HeroData } from '../../src/game/types';
 
 const lang = process.env.STORE_LANG ?? 'ja';
@@ -33,7 +35,6 @@ save.gems = 6400;
 save.skillEssence = 1240;
 save.phaseMaterials = 42;
 save.items = { exp_s: 180, exp_m: 64, exp_l: 12, exp_xl: 2, equip_essence: 340 };
-save.stamina = [118, 118];
 save.staminaAt = NOW;
 save.tutorial = { opening: true, step: 99, done: true, village: { step: 99, done: true }, rev: 1 };
 save.storyFlags.regionIntro = save.storyFlags.regionIntro.map((_, i) => i <= 2);
@@ -123,17 +124,17 @@ const plan: [BuildingKind, number, number][] = [
   ['tree', 6, 1],
   ['flowers', 5, 1],
 ];
-let level5Cap = 5;
+let plan0 = 5;
 for (const [kind, count] of plan) {
   const def = getBuilding(kind);
   for (let i = 0; i < count; i++) {
     const spot = VillageSystem.findSpot(save, kind, castle.x + 2, castle.y + 2, undefined, NOW);
     if (!spot) break;
-    const level = def.decor ? 1 : Math.min(def.levels.length, 2 + ((i + level5Cap) % 3));
+    const level = def.decor ? 1 : Math.min(def.levels.length, 2 + ((i + plan0) % 3));
     const b: PlacedBuilding = { id: `b${village.nextId++}`, kind, x: spot.x, y: spot.y, level };
     village.buildings.push(b);
   }
-  level5Cap += 1;
+  plan0 += 1;
 }
 // 1 つは強化の工事中 (進み具合の棒が見える)
 const house = village.buildings.find((b) => b.kind === 'house' && b.level < getBuilding('house').levels.length);
@@ -156,6 +157,10 @@ const target = found.value.filter((a) => a.joinPolicy === 'open').sort((a, b) =>
 if (!target) throw new Error('no open alliance to join');
 const joined = await backend.join(me, target.id);
 if (!joined.ok) throw new Error(`alliance join failed: ${joined.message}`);
+
+// スタミナは満タン (上限は、プレイヤーLv と同盟の恩恵で決まる)
+const staminaMax = staminaMaxFor(save.playerLevel) + allianceStaminaBonus(save);
+save.stamina = [staminaMax, staminaMax];
 
 const out = SaveSystem.restoreFrom(JSON.parse(JSON.stringify(save)));
 process.stdout.write(JSON.stringify(out));
