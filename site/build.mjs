@@ -260,10 +260,18 @@ for (const lang of LANGS) {
     if (PAGE_LANGS[id] && !PAGE_LANGS[id].includes(lang)) continue;
     const file = path.join('content', lang, `${id}.md`);
     if (!existsSync(path.join(here, file))) {
+      if (id === 'funds') continue; // (optional: see below)
       problems.push(`missing ${file}${lang === 'zh-hant' ? ' (run: node site/tools/zh-hant.mjs)' : ''}`);
       continue;
     }
     pages[`${lang}/${id}`] = parseFrontMatter(read(file));
+  }
+  // The 資金決済法 page is optional (docs/SITE.md): to not publish it, delete content/ja/funds.md. The lines that link to it
+  // ({{url.funds}}) then drop out of the other pages, so nothing points at a page that is not there.
+  if (!(`${lang}/funds` in pages)) {
+    for (const [key, page] of Object.entries(pages)) {
+      if (key.startsWith(`${lang}/`)) page.body = page.body.split('\n').filter((line) => !line.includes('{{url.funds}}')).join('\n');
+    }
   }
 }
 const rates = {}; // lang -> the words of the 召喚の確率 page (its numbers come from the game: buildRates)
