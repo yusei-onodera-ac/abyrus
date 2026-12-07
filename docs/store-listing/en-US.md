@@ -25,6 +25,8 @@ Your adventure keeps going while you're away. Summon 160+ heroes, clear quests, 
 ## description
 
 ```text
+Includes random-item purchases (Summon). Summon rates can be checked in the game and on the official website.
+
 Your adventure keeps going while you're away.
 ABYRUS is an idle fantasy RPG: summon heroes, power them up and find out what is driving the beasts of the land mad. Every number in the game is shown in full, with every digit and no abbreviations.
 

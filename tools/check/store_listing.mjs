@@ -120,6 +120,15 @@ const TERMS = {
   'zh-Hans': { forbid: [/抽卡/, /扭蛋/, /gacha/i, /ガチャ/], require: [/召唤/, /挂机奖励/] },
   'zh-Hant': { forbid: [/抽卡/, /扭蛋/, /轉蛋/, /gacha/i, /ガチャ/], require: [/召喚/, /掛機獎勵/] },
 };
+/** Opening lines of the description: the random-item disclosure and how to check the rates (UK ad rules, Korea, Taiwan: docs/STORE_COMPLIANCE.md C1/A1/B1). Each regex is the marker for that language. */
+const DISCLOSURE_HEAD_CHARS = 200;
+const DISCLOSURE = {
+  ja: { disclosure: /\u30e9\u30f3\u30c0\u30e0[^\u3002]*\u8cfc\u5165/, ratesNote: /\u78ba\u7387[^\u3002]*\u516c\u5f0f\u30b5\u30a4\u30c8/ },
+  'en-US': { disclosure: /random[- ]item purchases/i, ratesNote: /rates[^.]*official website/i },
+  ko: { disclosure: /\ud655\ub960\ud615 \uc544\uc774\ud15c \ud3ec\ud568/, ratesNote: /\ud655\ub960[^.]*\uacf5\uc2dd \uc6f9\uc0ac\uc774\ud2b8/ },
+  'zh-Hans': { disclosure: /\u968f\u673a\u9053\u5177/, ratesNote: /\u6982\u7387[^\u3002]*\u5b98\u65b9\u7f51\u7ad9/ },
+  'zh-Hant': { disclosure: /\u96a8\u6a5f\u9053\u5177/, ratesNote: /\u6a5f\u7387[^\u3002]*\u5b98\u65b9\u7db2\u7ad9/ },
+};
 /** 英語・韓国語の本文に残ってはいけない文字。 */
 function scriptProblem(locale, text) {
   if (locale === 'en-US' && ANY_JAPANESE.test(text.replace(/[★×–—·・「」『』]/g, ''))) return '日本語の文字が残っている';
@@ -173,6 +182,13 @@ function checkLocale(locale) {
   // 説明には、用語集の語が入っていること
   const desc = fields.get('description');
   if (desc !== undefined) for (const re of terms.require) if (!re.test(desc)) add('WARN', 'description', `用語集の語 ${re} が説明に入っていない`);
+  // 説明の冒頭 (「続きを読む」の前) に、ランダムアイテムの購入を含む旨と、確率の確かめ方 (英国の広告規制・韓国・台湾。docs/STORE_COMPLIANCE.md C1・A1・B1)
+  if (desc !== undefined) {
+    const head = desc.slice(0, DISCLOSURE_HEAD_CHARS);
+    const need = DISCLOSURE[locale];
+    if (!need.disclosure.test(head)) add('ERROR', 'description', `冒頭 ${DISCLOSURE_HEAD_CHARS} 字に「ランダムアイテムの購入を含む」の開示 ${need.disclosure} がない`);
+    if (!need.ratesNote.test(head)) add('ERROR', 'description', `冒頭 ${DISCLOSURE_HEAD_CHARS} 字に「確率はゲーム内と公式サイトで確認できる」の一文 ${need.ratesNote} がない`);
+  }
 
   // アプリ内課金
   for (const id of PRODUCT_IDS) {
