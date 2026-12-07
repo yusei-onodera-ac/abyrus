@@ -26,7 +26,7 @@ const HOUR = 3600_000;
 const save: SaveData = SaveSystem.createDefault();
 save.settings.language = lang;
 
-// ---- プレイヤー: 中盤 (Lv48、本編 74 面まで)。名前はゲームの初期値のまま (個人の名前は入れない)。
+// ---- プレイヤー: 中盤 (Lv48、本編 74 面まで。キャラのレベルも 75 面に見合う 25〜45 前後: 強すぎると戦闘が一瞬で終わり、撮れない)。名前はゲームの初期値のまま (個人の名前は入れない)。
 save.playerLevel = 48;
 save.playerExp = 0;
 save.stageProgress = 74;
@@ -55,25 +55,25 @@ const released = HERO_ROSTER.filter((h) => isHeroReleased(h.id, NOW));
 const byId = new Map(released.map((h) => [h.id, h]));
 const owned: { id: string; level: number; phase: number }[] = [];
 const featuredLevels: Record<string, [number, number]> = {
-  aion: [100, 8],
-  phi: [96, 7],
-  gauss: [92, 6],
-  tau: [90, 6],
-  aria: [88, 6],
-  serafina: [74, 4],
-  sigma: [70, 4],
-  prime: [66, 3],
-  astra: [64, 3],
+  aion: [44, 8],
+  phi: [42, 7],
+  gauss: [40, 6],
+  tau: [38, 6],
+  aria: [36, 6],
+  serafina: [32, 4],
+  sigma: [30, 4],
+  prime: [28, 3],
+  astra: [26, 3],
 };
 for (const id of FEATURED) if (byId.has(id)) owned.push({ id, level: featuredLevels[id][0], phase: featuredLevels[id][1] });
 // 残りの ★5 (一体だけ持たない: 召喚で NEW が出る余地を残す)
 const fives = released.filter((h) => h.rarity === 5 && !FEATURED.includes(h.id));
-fives.slice(0, Math.max(0, fives.length - 3)).forEach((h, i) => owned.push({ id: h.id, level: 52 - ((i * 3) % 14), phase: 2 + (i % 3) }));
+fives.slice(0, Math.max(0, fives.length - 3)).forEach((h, i) => owned.push({ id: h.id, level: 34 - ((i * 3) % 14), phase: 2 + (i % 3) }));
 // ★4 以下: 決まった間隔で拾う (乱数は使わない)
 released
   .filter((h) => h.rarity <= 4)
   .forEach((h, i) => {
-    if (i % 2 === 0) owned.push({ id: h.id, level: Math.max(1, 46 - h.rarity * 4 - ((i * 5) % 17)), phase: h.rarity >= 4 ? 2 : 1 });
+    if (i % 2 === 0) owned.push({ id: h.id, level: Math.max(1, 30 - h.rarity * 3 - ((i * 5) % 13)), phase: h.rarity >= 4 ? 2 : 1 });
   });
 
 const slotDefs: Record<EquipSlot, string> = { weapon: 'weapon-5-0', armor: 'armor-5-0', accessory: 'accessory-5-0' };

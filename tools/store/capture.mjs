@@ -27,8 +27,7 @@ const only = flag('shot')?.split(',');
 
 const log = (...a) => console.log(new Date().toTimeString().slice(0, 8), ...a);
 
-/** ゲームの時間を止める (止めた瞬間の絵を撮るため)。 */
-const freeze = (page) => page.evaluate(() => window.__game.loop.sleep());
+/** 止めた時間を戻す。 */
 const thaw = (page) => page.evaluate(() => window.__game.loop.wake());
 
 /** 撮る画面の一覧: id はファイル名の元。run は page を受け取り、撮る直前の状態まで進めて、撮影する関数を呼ぶ。 */
@@ -101,30 +100,61 @@ const SHOTS = [
   {
     id: '04_battle',
     async run(page, snap) {
-      // 戦闘中: 本編の 75 面 (蒼氷の山嶺 第15層) を、編成のまま戦わせる。ヒット演出の白い塗りつぶしが写らず、ダメージ表示が出ている瞬間を待つ
-      await goScene(page, 'Battle', { stageIndex: 74 });
-      await sleep(2500);
+      // 戦闘中: 本編の 75 面 (蒼氷の山嶺 第15層) を、編成のまま戦わせる。戦闘は十数秒で終わり、ヒット演出の白い塗りつぶし (setTintFill) が
+      // 写ると台無しなので、ゲームの描画の 1 コマごとに調べ、条件が揃ったそのコマで時間を止める (外から様子見すると、低い fps ではすり抜ける)。
+      // 条件: 塗りつぶし中の絵がない / ダメージ数字が 3 つ以上出ている / 敵が 3 体以上立っている / 味方は 5 人とも立っている / 敵のだれかが傷ついている。
       let found = false;
-      for (let i = 0; i < 400; i++) {
-        const st = await page.evaluate(() => {
-          const scene = window.__game.scene.getScene('Battle');
-          if (!scene) return null;
-          const views = [...scene.views.values()];
-          const tinted = views.some((v) => v.sprite.active && v.sprite.isTinted);
-          const popups = scene.children.list.filter((o) => o.type === 'Text' && o.depth === 1000 && o.visible && o.alpha > 0.7 && /^[\d,]+$/.test(o.text)).length;
-          const enemiesAlive = views.filter((v) => !v.unit.isPlayer && v.unit.alive !== false && v.sprite.active && v.sprite.alpha > 0.95).length;
-          const partyAlive = views.filter((v) => v.unit.isPlayer && v.sprite.active && v.sprite.alpha > 0.95).length;
-          return { tinted, popups, enemiesAlive, partyAlive, ended: !!scene.ended };
+      for (let attempt = 1; attempt <= 5 && !found; attempt++) {
+        await page.evaluate(() => {
+          // 前の回の見張りを外す
+          const old = window.__battleShot;
+          if (old) old.scene.events.off('postupdate', old.hook);
+          window.__battleShot = undefined;
         });
-        if (st && !st.tinted && st.popups >= 2 && st.enemiesAlive >= 3 && st.partyAlive >= 5) {
-          found = true;
-          break;
+        await goScene(page, 'Battle', { stageIndex: 74 });
+        // 新しい戦闘が始まる (まだ終わっていない) のを待つ
+        for (let i = 0; i < 100; i++) {
+          const ready = await page.evaluate(() => {
+            const scene = window.__game.scene.getScene('Battle');
+            return !!scene && !!scene.engine && !scene.engine.isOver() && scene.views.size >= 10;
+          });
+          if (ready) break;
+          await sleep(200);
         }
-        await sleep(120);
+        await page.evaluate(() => {
+          const scene = window.__game.scene.getScene('Battle');
+          const state = { frozen: false, scene, hook: null };
+          state.hook = () => {
+            if (state.frozen || !scene.engine || scene.engine.isOver()) return;
+            const views = [...scene.views.values()];
+            if (views.some((v) => v.sprite.active && v.sprite.isTinted)) return;
+            const popups = scene.children.list.filter((o) => o.type === 'Text' && o.depth === 1000 && o.visible && o.alpha > 0.7 && /^[0-9,]+$/.test(o.text)).length;
+            const standing = (isPlayer) => views.filter((v) => v.unit.isPlayer === isPlayer && v.unit.alive && v.sprite.active && v.sprite.alpha > 0.95).length;
+            const hurt = views.some((v) => !v.unit.isPlayer && v.unit.alive && v.unit.hp.lt(v.unit.maxHp));
+            if (popups >= 3 && standing(false) >= 3 && standing(true) >= 5 && hurt) {
+              state.frozen = true;
+              window.__game.loop.sleep();
+            }
+          };
+          scene.events.on('postupdate', state.hook);
+          window.__battleShot = state;
+        });
+        for (let i = 0; i < 300; i++) {
+          const st = await page.evaluate(() => {
+            const scene = window.__game.scene.getScene('Battle');
+            return { frozen: window.__battleShot.frozen, over: !scene || !scene.engine || scene.engine.isOver() };
+          });
+          if (st.frozen) {
+            found = true;
+            break;
+          }
+          if (st.over) break;
+          await sleep(150);
+        }
+        if (!found) log(`  (戦闘: ${attempt} 回目は条件が揃わず終わったので、やり直します)`);
       }
-      if (!found) log('  (戦闘: 条件に合う瞬間が見つからず、そのまま撮ります)');
-      await freeze(page);
-      await sleep(400);
+      if (!found) throw new Error('戦闘中の絵が撮れませんでした (条件が揃わない)');
+      await sleep(600);
       await snap();
       await thaw(page);
     },
