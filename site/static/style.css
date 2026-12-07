@@ -720,3 +720,83 @@ body.root {
     scroll-behavior: auto;
   }
 }
+
+/* ---------------------------------------------------------------- the top page's "contains random items" line, and 召喚の確率 */
+
+.hero-note {
+  margin: 0.5rem 0 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.hero-note a {
+  color: var(--gold-hi);
+}
+.rates-page .toc {
+  columns: 2 16rem;
+  column-gap: 1.5rem;
+}
+.rates-page .banner {
+  margin-top: 2.4rem;
+  padding-top: 0.2rem;
+  border-top: 1px solid var(--line-soft);
+}
+.rates-page .banner > h2 {
+  margin-top: 1.2rem;
+}
+.rates-page .facts {
+  list-style: none;
+  padding: 0;
+  margin: 0.8rem 0;
+}
+.rates-page .facts li {
+  margin: 0;
+  padding: 0.5rem 0.2rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+.rates-page .facts strong {
+  display: block;
+  color: var(--gold-hi);
+  font-size: 0.875rem;
+}
+.rates-page td.num {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rates-page th.stars {
+  white-space: nowrap;
+  letter-spacing: 0.04em;
+  font-weight: 600;
+}
+.rates-page .r1 { color: #9aa0a6; }
+.rates-page .r2 { color: #4caf50; }
+.rates-page .r3 { color: #4aa8ff; }
+.rates-page .r4 { color: #c46bd0; }
+.rates-page .r5 { color: #ffb300; }
+.rates-page .r6 { color: #ff4fd8; }
+.chip {
+  display: inline-block;
+  margin-left: 0.3em;
+  padding: 0 0.5em;
+  border-radius: 999px;
+  background: #c23232;
+  color: #fff0d0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.rates-page .table-wrap {
+  max-height: 32rem;
+  overflow-y: auto;
+}
+.rates-page thead th {
+  position: sticky;
+  top: 0;
+}
+@media (min-width: 640px) {
+  .rates-page .facts li {
+    display: grid;
+    grid-template-columns: 9rem 1fr;
+    gap: 0.8rem;
+  }
+}

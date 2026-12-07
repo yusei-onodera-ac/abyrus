@@ -8,10 +8,12 @@
   "operator": {
     "name": "【運営者名】",
     "representative": "【責任者名】",
+    "country": "【運営者の所在国】",
     "address": "【所在地】",
     "addressDisclosure": "disclose",
     "phone": "【電話番号】",
     "phoneDisclosure": "disclose",
+    "_country": "運営者が事業を行っている国。言語ごとに書く: {\"ja\": \"日本\", \"en\": \"Japan\", \"ko\": \"일본\", \"zh-hans\": \"日本\", \"zh-hant\": \"日本\"}。プライバシーポリシーの「国外への移転」に使う。",
     "_disclosure": "addressDisclosure / phoneDisclosure: 公開するなら disclose。「請求があった場合に遅滞なく開示します」と書くなら on-request (そのときは address / phone の値は使われない)。特商法で on-request にしてよい条件は、弁護士に確認する (docs/SITE.md)。"
   },
 

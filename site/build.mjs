@@ -2,30 +2,46 @@
 //
 //   node site/build.mjs            builds site/dist/ ; blanks (【…】) left in config.json are only warnings
 //   node site/build.mjs --strict   the same, but exits 1 while any 【…】 is left in a page or in the config (use this before deploying)
+//   node site/build.mjs --now=2026-12-07T12:00:00+09:00   pretend it is that moment (which gachas are "on" for the 召喚の確率 page)
 //
 // Everything about the operator lives in site/config.json (name, address, e-mail, dates, SITE_ORIGIN, ...). The pages are made from
 //   site/content/<lang>/*.md   the text of each page (a small Markdown subset: see renderMarkdown) with {{tokens}} filled from config.json
 //   site/content/<lang>/ui.json the words of the layout and the top page
+//   site/content/<lang>/rates.json the words of the 召喚の確率 page; its numbers are NOT written anywhere: the page is made from the game's own data
+//                               (src/game/data/gachaBanners.ts, src/game/systems/GachaSystem.ts) every time this script runs (needs the game's node_modules)
 //   site/content/news.json      the お知らせ list of the top page
 // Languages: ja en ko zh-hans zh-hant. zh-hant is generated from zh-hans (node site/tools/zh-hant.mjs); do not edit it by hand.
 // See docs/SITE.md.
 import { createHash } from 'node:crypto';
-import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+// The game's schedule ("2026-12-07T00:00:00") is a plain local time: read it as Japan time here, whatever machine builds the site.
+process.env.TZ = 'Asia/Tokyo';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, '..');
 const strict = process.argv.includes('--strict');
 const outDir = path.join(here, 'dist');
+const nowArg = process.argv.find((a) => a.startsWith('--now='))?.slice(6) ?? process.env.SITE_NOW;
+const buildTime = nowArg ? new Date(nowArg) : new Date();
+if (Number.isNaN(buildTime.getTime())) throw new Error(`--now / SITE_NOW is not a date: ${nowArg}`);
 
 // ------------------------------------------------------------------ constants
 
-export const LANGS = ['ja', 'en', 'ko', 'zh-hans', 'zh-hant'];
+const ALL_LANGS = ['ja', 'en', 'ko', 'zh-hans', 'zh-hant'];
+// (development: --only=ja builds just that language, for a quick look; never publish such a build)
+const only = process.argv.find((x) => x.startsWith('--only='))?.slice(7).split(',');
+export const LANGS = only ? ALL_LANGS.filter((l) => only.includes(l)) : ALL_LANGS;
 const HTML_LANG = { ja: 'ja', en: 'en', ko: 'ko', 'zh-hans': 'zh-Hans', 'zh-hant': 'zh-Hant' };
 const OG_LOCALE = { ja: 'ja_JP', en: 'en_US', ko: 'ko_KR', 'zh-hans': 'zh_CN', 'zh-hant': 'zh_TW' };
 /** Pages every language has (id -> path under /<lang>/). 'funds' (資金決済法) is Japanese only. */
 const COMMON_PAGES = ['terms', 'privacy', 'commerce', 'support'];
 const PAGE_LANGS = { funds: ['ja'] };
+/** Pages that are built from data, not from a Markdown file. */
+const GENERATED_PAGES = ['rates'];
 const BLANK = /【[^】<>\n]{1,80}】/g;
 const hasBlank = (s) => /【[^】<>\n]{1,80}】/.test(String(s));
 
@@ -73,16 +89,18 @@ function parseFrontMatter(text) {
 // ------------------------------------------------------------------ tokens
 
 const problems = []; // errors that stop the build even without --strict (a typo in a token, a missing file)
-const warnings = [];
+let game = null; // the game's own data (see loadGame); null until loaded
 
 function makeResolver(cfg, flat, lang, ui) {
-  const pageIds = [...COMMON_PAGES, 'funds'];
+  const pageIds = [...COMMON_PAGES, 'funds', ...GENERATED_PAGES];
   const pick = (v) => (typeof v === 'string' || typeof v === 'number' ? String(v) : v[lang] ?? v.default ?? v.ja ?? v.en ?? Object.values(v)[0]);
   const onRequest = (kind) => ui.onRequest[kind].replaceAll('{{contact.email}}', pick(flat['contact.email']));
   return (key, where) => {
     if (key === 'site.origin') return cfg.siteOrigin;
     if (key === 'site.name') return cfg.siteName ?? 'ABYRUS';
     if (key === 'lang.code') return lang;
+    // numbers that come from the game's own data (never typed into the text)
+    if (key === 'game.premium.days') return game ? String(game.PREMIUM.durationDays) : problem(where, `{{${key}}}: the game's data could not be loaded`);
     if (key.startsWith('url.')) {
       const id = key.slice(4);
       if (id === 'home') return `/${lang}/`;
@@ -131,6 +149,20 @@ function inline(text) {
   return s;
 }
 
+/** A list: top-level items (`mark` at column 0), indented "- " lines are a nested bullet list of the item above, other indented lines continue the item. */
+function renderList(tag, lines, mark) {
+  const items = [];
+  for (const l of lines) {
+    const top = !/^\s/.test(l) ? mark.exec(l) : null;
+    const sub = /^\s{2,}[-*]\s+(.*)$/.exec(l);
+    if (top) items.push({ text: top[1], sub: [] });
+    else if (sub && items.length) items[items.length - 1].sub.push(sub[1]);
+    else if (items.length) items[items.length - 1].text += `\n${l.trim()}`;
+  }
+  const li = (i) => `<li>${inline(i.text).replace(/\n/g, '<br>')}${i.sub.length ? `<ul>${i.sub.map((x) => `<li>${inline(x)}</li>`).join('')}</ul>` : ''}</li>`;
+  return `<${tag}>${items.map(li).join('')}</${tag}>`;
+}
+
 /** Markdown subset: ## ### headings, paragraphs (a line break stays a line break), - and 1. lists, | tables |, > notes, --- rules, **bold**, `code`, [links](url). */
 function renderMarkdown(src) {
   const blocks = src.split(/\n{2,}/);
@@ -151,21 +183,9 @@ function renderMarkdown(src) {
     } else if (/^---+$/.test(block.trim())) {
       html.push('<hr>');
     } else if (lines.every((l) => /^\s*[-*]\s+/.test(l) || /^\s{2,}\S/.test(l))) {
-      const items = [];
-      for (const l of lines) {
-        const m = /^\s*[-*]\s+(.*)$/.exec(l);
-        if (m) items.push(m[1]);
-        else items[items.length - 1] += `\n${l.trim()}`;
-      }
-      html.push(`<ul>${items.map((i) => `<li>${inline(i).replace(/\n/g, '<br>')}</li>`).join('')}</ul>`);
+      html.push(renderList('ul', lines, /^[-*]\s+(.*)$/));
     } else if (lines.every((l) => /^\s*\d+[.)]\s+/.test(l) || /^\s{2,}\S/.test(l))) {
-      const items = [];
-      for (const l of lines) {
-        const m = /^\s*\d+[.)]\s+(.*)$/.exec(l);
-        if (m) items.push(m[1]);
-        else items[items.length - 1] += `\n${l.trim()}`;
-      }
-      html.push(`<ol>${items.map((i) => `<li>${inline(i).replace(/\n/g, '<br>')}</li>`).join('')}</ol>`);
+      html.push(renderList('ol', lines, /^\d+[.)]\s+(.*)$/));
     } else if (lines.length >= 2 && lines.every((l) => l.trim().startsWith('|'))) {
       const cells = (l) => l.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
       const header = cells(lines[0]);
@@ -183,8 +203,42 @@ function renderMarkdown(src) {
   return html.join('\n');
 }
 
+// ------------------------------------------------------------------ the game's data (for the 召喚の確率 page)
+
+/** Bundles site/lib/game-source.ts (a list of re-exports from src/game) with rolldown, the game's own build tool, and imports the result:
+ *  the gacha tables, the rates and the pools come from the very code the game rolls with. Phaser (pulled in by a long import chain, never
+ *  used here) is stubbed, and import.meta.env (Vite's) is empty. */
+async function loadGame() {
+  let rolldown;
+  try {
+    ({ rolldown } = await import('rolldown'));
+  } catch {
+    problems.push("rolldown is not installed: run npm ci (or npm install) at the repository root first. The 召喚の確率 page is made from the game's own source (src/game), which needs the game's node_modules.");
+    return null;
+  }
+  const dir = mkdtempSync(path.join(tmpdir(), 'abyrus-site-'));
+  try {
+    const stubPhaser = {
+      name: 'stub-phaser',
+      resolveId: (id) => (id === 'phaser' ? 'virtual:phaser-stub' : null),
+      load: (id) => (id === 'virtual:phaser-stub' ? 'const p = new Proxy(function () {}, { get: () => p, apply: () => p, construct: () => p }); export default p;' : null),
+    };
+    const bundle = await rolldown({ input: path.join(here, 'lib', 'game-source.ts'), platform: 'node', logLevel: 'silent', plugins: [stubPhaser], transform: { define: { 'import.meta.env': '{}' } } });
+    const file = path.join(dir, 'game.mjs');
+    await bundle.write({ file, format: 'esm' });
+    await bundle.close();
+    return await import(pathToFileURL(file).href);
+  } catch (e) {
+    problems.push(`could not load the game's data (site/lib/game-source.ts): ${e instanceof Error ? e.message : e}`);
+    return null;
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
 // ------------------------------------------------------------------ site model
 
+game = await loadGame();
 const cfg = loadConfig();
 const flat = flatten(cfg);
 const news = existsSync(path.join(here, 'content', 'news.json')) ? readJson('content', 'news.json') : [];
@@ -206,6 +260,16 @@ for (const lang of LANGS) {
     }
     pages[`${lang}/${id}`] = parseFrontMatter(read(file));
   }
+}
+const rates = {}; // lang -> the words of the 召喚の確率 page (its numbers come from the game: buildRates)
+for (const lang of LANGS) {
+  const file = path.join('content', lang, 'rates.json');
+  if (!existsSync(path.join(here, file))) {
+    problems.push(`missing ${file}${lang === 'zh-hant' ? ' (run: node site/tools/zh-hant.mjs)' : ''}`);
+    continue;
+  }
+  rates[lang] = readJson(file);
+  pages[`${lang}/rates`] = { meta: { title: rates[lang].title }, body: '' };
 }
 function pageExists(id, lang) {
   return id === 'home' || `${lang}/${id}` in pages;
@@ -233,9 +297,9 @@ function layout({ lang, id, title, description, body, footerCopy, blanks, extraH
   const alternates = LANGS.filter((l) => pageExists(id, l))
     .map((l) => `<link rel="alternate" hreflang="${HTML_LANG[l]}" href="${cfg.siteOrigin}/${l}/${id === 'home' ? '' : `${id}/`}">`)
     .join('\n    ');
-  const navIds = ['home', 'terms', 'privacy', 'commerce', 'support'];
+  const navIds = ['home', 'rates', 'terms', 'privacy', 'commerce', 'support'];
   const nav = navIds.map((n) => `<a href="${n === 'home' ? `/${lang}/` : `/${lang}/${n}/`}"${n === id || (id === 'funds' && n === 'commerce') ? ' aria-current="page"' : ''}>${escapeHtml(t.nav[n])}</a>`).join('');
-  const footLinks = [...COMMON_PAGES, ...(pageExists('funds', lang) ? ['funds'] : [])].map((n) => `<a href="/${lang}/${n}/">${escapeHtml(pages[`${lang}/${n}`].meta.title)}</a>`).join('');
+  const footLinks = [...COMMON_PAGES.slice(0, 3), 'rates', ...COMMON_PAGES.slice(3), ...(pageExists('funds', lang) ? ['funds'] : [])].map((n) => `<a href="/${lang}/${n}/">${escapeHtml(pages[`${lang}/${n}`].meta.title)}</a>`).join('');
   const langList = links.map((x) => (x.current ? `<span lang="${HTML_LANG[x.l]}" aria-current="true">${escapeHtml(x.name)}</span>` : `<a href="${x.href}" lang="${HTML_LANG[x.l]}" hreflang="${HTML_LANG[x.l]}">${escapeHtml(x.name)}</a>`)).join('');
   const currentName = ui[lang].langName;
   const banner = blanks > 0 ? `<div class="draft-banner" role="note">DRAFT: ${blanks} blank(s) 【 】 not filled in yet (site/config.json). Not for publishing.</div>` : '';
@@ -324,6 +388,115 @@ ${renderMarkdown(text)}
   return finish(lang, id, { title: `${title} | ${cfg.siteName ?? 'ABYRUS'}`, description, body: content });
 }
 
+// ------------------------------------------------------------------ 召喚の確率: made from the game's data, no number is typed here
+
+/** "0.500%": the same digits as the game's ガチャ詳細 (scenes/GachaDetailScene.ts, percent()): a small rate keeps more decimals. */
+const percent = (rate) => `${(rate * 100).toFixed(rate < 0.01 ? 3 : rate < 0.1 ? 2 : 1)}%`;
+const tpl = (text, vars) => String(text).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m));
+const stamp = (iso) => String(iso).replace('T', ' ').slice(0, 16);
+const near = (a, b) => Math.abs(a - b) < 1e-9;
+
+/** What the gacha tab offers at the build time, in `lang` (names are read through the game's own i18n), as plain data. Also checks that the
+ *  numbers hang together (every table adds up to 100%): a wrong page is worse than no page, so a mismatch stops the build. */
+function gachaSnapshot(lang) {
+  const now = buildTime.getTime();
+  game.setLanguage(HTML_LANG[lang], { persist: false });
+  game.applyHeroReleases(now);
+  return game.getActiveGachaBanners(now).map((b) => {
+    const equipment = b.kind === 'equipment';
+    const rows = game.ratesOf(b).map((r) => ({ rarity: r.rarity, rate: r.rate }));
+    const items = equipment
+      ? rows.flatMap((row) => {
+          const pieces = game.EQUIP_DEFS.filter((d) => d.rarity === row.rarity);
+          return pieces.map((d) => ({ rarity: row.rarity, name: d.name, rate: row.rate / pieces.length, pickup: false }));
+        })
+      : game.heroRatesOf(b).map((h) => ({ rarity: h.def.rarity, name: h.def.name, rate: h.rate, pickup: h.pickup }));
+    const pity = b.pity ? { at: b.pity.at, min: b.pity.minRarity, pickup: Boolean(b.pity.pickup) } : null;
+    const picks = equipment ? [] : game.pickupHeroesOf(b).map((h) => ({ rarity: h.rarity, name: h.name }));
+    const certain = pity?.pickup ? picks.filter((h) => h.rarity >= pity.min) : [];
+    const snap = {
+      id: b.id,
+      title: b.title,
+      description: b.description,
+      startsAt: b.startsAt,
+      endsAt: b.endsAt,
+      equipment,
+      single: game.costOf(b, 1),
+      ten: game.costOf(b, 10),
+      rows,
+      items,
+      pity,
+      certain,
+      tenMin: b.tenMin ?? null,
+      picks,
+      share: b.pickup ? b.pickup.share : null,
+    };
+    const where = `gacha "${b.id}" (${lang})`;
+    if (!near(rows.reduce((n, r) => n + r.rate, 0), 1)) problem(where, 'the rarity rates do not add up to 100%');
+    if (!near(items.reduce((n, i) => n + i.rate, 0), 1)) problem(where, 'the rates of the items do not add up to 100%');
+    for (const row of rows) {
+      const same = items.filter((i) => i.rarity === row.rarity);
+      if (same.length === 0) problem(where, `★${row.rarity} has a rate but nothing in its pool`);
+      if (!near(same.reduce((n, i) => n + i.rate, 0), row.rate)) problem(where, `the items of ★${row.rarity} do not add up to the rarity's rate`);
+    }
+    if (pity?.pickup && certain.length === 0) problem(where, 'a pickup 天井 with no pickup character of that star');
+    return snap;
+  });
+}
+
+function buildRates(lang) {
+  const r = rates[lang];
+  const t = ui[lang];
+  const resolve = makeResolver(cfg, flat, lang, t);
+  const where = `content/${lang}/rates.json`;
+  const f = (x) => fill(x, resolve, where);
+  const snap = gachaSnapshot(lang);
+  const date = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Tokyo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(buildTime);
+  const stars = (n) => '★'.repeat(n);
+  const sep = r.listSep;
+  const sections = snap.map((b) => {
+    const period = b.endsAt ? (b.startsAt ? tpl(r.periodRange, { start: stamp(b.startsAt), end: stamp(b.endsAt) }) : tpl(r.periodEnd, { end: stamp(b.endsAt) })) : r.periodNone;
+    const facts = [[r.labelKind, b.equipment ? r.kindEquip : r.kindHero], [r.labelPrice, tpl(r.price, { single: b.single, ten: b.ten })], [r.labelPeriod, period]];
+    if (b.picks.length) {
+      const byStar = [...new Set(b.picks.map((p) => p.rarity))].sort((a, c) => c - a).map((n) => `${stars(n)} ${b.picks.filter((p) => p.rarity === n).map((p) => p.name).join(sep)}`);
+      facts.push([r.labelPickup, tpl(r.pickup, { share: Math.round(b.share * 100), names: byStar.join(' / ') })]);
+    }
+    if (b.pity) {
+      const names = b.certain.map((c) => c.name).join(sep);
+      facts.push([r.labelPity, tpl(b.pity.pickup ? r.pityPickup : r.pity, { at: b.pity.at, min: b.pity.min, names, each: b.certain.length ? percent(1 / b.certain.length) : '' })]);
+    } else {
+      facts.push([r.labelPity, r.pityNone]);
+    }
+    facts.push([r.labelTen, b.tenMin ? tpl(r.tenGuarantee, { min: b.tenMin }) : r.tenNone]);
+    const factsHtml = facts.map(([k, v]) => `<li><strong>${escapeHtml(k)}</strong> ${escapeHtml(v)}</li>`).join('');
+    const rarityRows = b.rows.map((row) => `<tr><th scope="row" class="stars r${row.rarity}">${stars(row.rarity)}</th><td class="num">${percent(row.rate)}</td><td class="num">${escapeHtml(tpl(b.equipment ? r.countGear : r.countHero, { count: b.items.filter((i) => i.rarity === row.rarity).length }))}</td></tr>`).join('');
+    const ordered = [...b.items].sort((a, c) => c.rarity - a.rarity || Number(c.pickup) - Number(a.pickup));
+    const itemRows = ordered.map((i) => `<tr><th scope="row" class="stars r${i.rarity}">${stars(i.rarity)}</th><td>${escapeHtml(i.name)}${i.pickup ? ` <span class="chip">${escapeHtml(r.chipPickup)}</span>` : ''}</td><td class="num">${percent(i.rate)}</td></tr>`).join('');
+    const table = (caption, head, rowsHtml) => `<div class="table-wrap"><table><caption class="sr">${escapeHtml(caption)}</caption><thead><tr>${head.map((h) => `<th>${escapeHtml(h)}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+    return `<section class="banner" aria-labelledby="${b.id}">
+<h2 id="${b.id}">${escapeHtml(b.title)}</h2>
+<p>${escapeHtml(b.description)}</p>
+<ul class="facts">${factsHtml}</ul>
+<h3>${escapeHtml(r.rarityTitle)}</h3>
+${table(r.rarityTitle, [r.thRarity, r.thRate, r.thCount], rarityRows)}
+<h3>${escapeHtml(b.equipment ? r.eachTitleGear : r.eachTitleHero)}</h3>
+${table(b.equipment ? r.eachTitleGear : r.eachTitleHero, [r.thRarity, b.equipment ? r.thGear : r.thHero, r.thRate], itemRows)}
+</section>`;
+  });
+  const toc = snap.map((b) => `<li><a href="#${b.id}">${escapeHtml(b.title)}</a></li>`).join('');
+  const body = `<article class="doc-page rates-page">
+<h1>${escapeHtml(r.title)}</h1>
+<p class="dates">${escapeHtml(r.asOf)}: ${date} (JST)</p>
+${renderMarkdown(f(r.intro))}
+<h2 id="how">${escapeHtml(r.rulesTitle)}</h2>
+${renderMarkdown(f(r.rules))}
+<h2 id="list">${escapeHtml(r.listTitle)}</h2>
+<ul class="toc">${toc}</ul>
+${sections.join('\n')}
+</article>`;
+  finish(lang, 'rates', { title: `${r.title} | ${cfg.siteName ?? 'ABYRUS'}`, description: f(r.description), body });
+}
+
 function finish(lang, id, parts) {
   // blanks are counted on everything the visitor reads (the body, the title, the footer), then the banner is added
   const footerText = fill(ui[lang].footer.copyright, makeResolver(cfg, flat, lang, ui[lang]), `content/${lang}/ui.json`);
@@ -370,6 +543,7 @@ function buildHome(lang) {
     <p class="lead">${escapeHtml(h.lead)}</p>
     <div class="stores">${storeButton}</div>
     <p class="hero-sub">${escapeHtml(f(h.platform))}</p>
+    <p class="hero-note">${escapeHtml(h.randomNote)} <a href="/${lang}/rates/">${escapeHtml(h.ratesLink)}</a></p>
   </div>
   <div class="hero-art"><img src="/assets/hero.jpg" alt="${escapeHtml(h.heroAlt)}" width="640" height="1138" fetchpriority="high"></div>
 </section>
@@ -430,7 +604,7 @@ function buildRoot() {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${escapeHtml(cfg.siteName ?? 'ABYRUS')}</title>
-    <meta name="description" content="${escapeHtml(ui.en.home.description)}">
+    <meta name="description" content="${escapeHtml((ui.en ?? ui[LANGS[0]]).home.description)}">
     <meta name="theme-color" content="#0a0b12">
     <link rel="canonical" href="${cfg.siteOrigin}/">
     ${alternates}
@@ -505,6 +679,7 @@ writeStatic();
 for (const lang of LANGS) {
   buildHome(lang);
   for (const id of [...COMMON_PAGES, 'funds']) if (`${lang}/${id}` in pages) buildDoc(lang, id);
+  buildRates(lang);
 }
 buildRoot();
 build404();
