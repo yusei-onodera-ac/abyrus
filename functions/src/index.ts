@@ -7,7 +7,10 @@
  *
  * ここにあるもの:
  *   callable   beginRaid / finishRaid        ボスへの挑戦の切符と、結果の検証 (ダメージの上限は、ここで切る)
- *   trigger    onAllianceCreated             新しい同盟を、今週の対抗戦と、ボスに入れる
+ *              deleteAccount                 アカウントの削除 (同盟・チャット・ランキング・引き継ぎ・Auth ユーザーほか。accountDeletion.ts。docs/MODERATION.md)
+ *   trigger    moderateChat / moderateUserName / moderateMemberName / moderateRequestName / moderateScoreName /
+ *              moderateAlliance / flagReport 禁止語の検査 (チャットを隠す・名前を置き換える) と、通報の乱用の印 (moderation.ts)
+ *              onAllianceCreated             新しい同盟を、今週の対抗戦と、ボスに入れる
  *              onMemberWritten               メンバーの出入りのシステムメッセージと、同盟の総合力の集計
  *              onAllianceDeleted             解散した同盟の、残りのデータを消す
  *   scheduled  weeklyRollover (月曜 0:00 JST) 対抗戦の集計 (順位・昇降格・結果) と、新しいシーズン・新しいボス
@@ -36,11 +39,25 @@ import {
   weekStartMs,
   type League,
 } from './constants';
+import { makeDeleteAccount } from './accountDeletion';
+import { memberEventMessage, powerDelta } from './memberEvents';
+import { makeModerationTriggers } from './moderation';
 
 // Firestore のデータベースを作った地域と、同じにすること (トリガーは、データベースと同じ地域でしか動かない)。
 setGlobalOptions({ region: 'asia-northeast1', maxInstances: 10 });
 initializeApp();
 const db: Firestore = getFirestore();
+
+// アカウントの削除と、禁止語の検査 (setGlobalOptions のあとで作る)。
+export const deleteAccount = makeDeleteAccount(db);
+const moderation = makeModerationTriggers(db);
+export const moderateChat = moderation.chat;
+export const moderateUserName = moderation.user;
+export const moderateMemberName = moderation.member;
+export const moderateRequestName = moderation.request;
+export const moderateScoreName = moderation.score;
+export const moderateAlliance = moderation.alliance;
+export const flagReport = moderation.report;
 
 // ---------------------------------------------------------------------------------------------- 小さな道具
 
@@ -257,13 +274,14 @@ export const onMemberWritten = onDocumentWritten('alliances/{allianceId}/members
   const allianceId = event.params.allianceId;
   const before = event.data?.before.exists ? event.data.before.data() : undefined;
   const after = event.data?.after.exists ? event.data.after.data() : undefined;
-  const delta = num(after?.power) - num(before?.power);
+  const delta = powerDelta(before, after);
   const allianceRef = db.doc(`alliances/${allianceId}`);
   const alliance = await allianceRef.get();
   if (!alliance.exists) return; // 解散のあと
   if (delta !== 0) await allianceRef.update({ power: FieldValue.increment(delta) });
-  if (!before && after) await allianceRef.collection('chat').add(systemMessage(`${str(after.name)}さんが、同盟に加わりました。`));
-  if (before && !after) await allianceRef.collection('chat').add(systemMessage(`${str(before.name)}さんが、同盟を離れました。`));
+  // (アカウントの削除による削除は、名前を残さないよう、メッセージを出さない: memberEvents.ts)
+  const message = memberEventMessage(before, after);
+  if (message) await allianceRef.collection('chat').add(systemMessage(message));
 });
 
 /** 解散: メンバーの文書・チャット・ボス・切符など、同盟の下にあるものを、すべて消す。 */

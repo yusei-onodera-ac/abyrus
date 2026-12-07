@@ -7,7 +7,9 @@
   "scripts": {
     "build": "tsc",
     "serve": "npm run build && firebase emulators:start --only functions,firestore",
-    "deploy": "firebase deploy --only functions"
+    "deploy": "firebase deploy --only functions",
+    "test": "tsc -p tsconfig.test.json && node --test .test-out/test/moderationFilter.test.js",
+    "test:emulator": "tsc -p tsconfig.test.json && firebase emulators:exec --only firestore,auth --project demo-abyrus-moderation \"node --test .test-out/test/deleteAccount.emulator.test.js .test-out/test/moderation.emulator.test.js\""
   },
   "dependencies": {
     "firebase-admin": "^13.0.0",
