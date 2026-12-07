@@ -5,9 +5,9 @@ import { periodKey } from './ShopSystem';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** プレミアムパス. There is no store/server behind it yet, so a "subscription" is
- *  a 30-day period that is bought (through PaymentSystem) and bought again to
- *  carry on - nothing renews by itself. */
+/** プレミアムパス. A "subscription" here is a 30-day period that is bought (through
+ *  PaymentSystem: in the App Store it is a non-renewing subscription) and bought again
+ *  to carry on - nothing renews by itself. */
 export const PremiumSystem = {
   isActive(save: SaveData, now = Date.now()): boolean {
     return save.premium.expiresAt > now;
@@ -24,6 +24,21 @@ export const PremiumSystem = {
     const from = Math.max(now, save.premium.expiresAt);
     save.premium.expiresAt = from + PREMIUM.durationDays * DAY_MS;
     return RewardSystem.grantAll(save, PREMIUM_JOIN_PACK);
+  },
+
+  /** Where the period a purchase paid for ends (ms): its purchase time + 30 days. */
+  periodEnd(purchasedAt: number): number {
+    return purchasedAt + PREMIUM.durationDays * DAY_MS;
+  },
+
+  /** 購入の復元: gives back the period a past purchase paid for, counted from the purchase itself - NOT from today, so restoring never
+   *  hands out extra days - and never shortens a pass that already lasts longer. No 加入特典 pack (it came with the purchase).
+   *  Returns the new end, or undefined when nothing changed (the period is over, or the pass already lasts at least as long). */
+  restore(save: SaveData, purchasedAt: number, now = Date.now()): number | undefined {
+    const end = this.periodEnd(Math.min(purchasedAt, now)); // (a purchase cannot be in the future)
+    if (!(end > now) || end <= save.premium.expiresAt) return undefined;
+    save.premium.expiresAt = end;
+    return end;
   },
 
   canClaimDaily(save: SaveData, now = Date.now()): boolean {

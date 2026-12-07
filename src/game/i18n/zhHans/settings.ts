@@ -91,4 +91,18 @@ export const settings: Part<'settings'> = {
   'settings.delete.hint': '删除后无法恢复。',
   // DocumentViewer.ts
   'settings.document.updated': '最后更新：{updatedAt}',
+  // SettingsScene.ts (購入の復元: docs/PAYMENTS.md)
+  'settings.section.purchases': '购买',
+  'settings.restore.label': '恢复购买',
+  'settings.restore.note': '恢复高级通行证的购买记录。魔晶石、礼包等消耗品按 App Store 规定无法恢复。',
+  'settings.restore.button': '恢复',
+  'settings.restore.working': '正在确认…',
+  'settings.restore.restored': '已恢复高级通行证（至{month}/{day}）',
+  'settings.restore.current': '高级通行证已开通（至{month}/{day}）',
+  'settings.restore.expired': '高级通行证已到期',
+  'settings.restore.nothing': '没有可恢复的购买',
+  'settings.restore.claimed': '该购买已被其他数据使用',
+  'settings.restore.later': '暂时无法确认，请稍后重试',
+  'settings.restore.failed': '恢复失败',
+  'settings.restore.unavailable': '当前环境无法恢复购买',
 };
