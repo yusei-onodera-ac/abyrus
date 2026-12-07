@@ -1,0 +1,46 @@
+{
+  "_about": "ストア用スクリーンショットの上に載せる見出し。言語 x 画面ごとに 1〜2 行 (配列の 1 要素が 1 行。行はここで決めた所で改行する)。用語は docs/I18N.md の §5 用語集に従う (召喚 / Summon / 소환 / 召唤 / 召喚、同盟 / Alliance、村 / Village / 마을 / 村庄 / 村莊、放置報酬 / Idle Rewards / 방치 보상 / 挂机奖励 / 掛機獎勵、キャラ = Hero / 영웅 / 英雄 など)。ゲームにない機能・大げさな言い方・数の縮め書き (万/億/K/M) は書かない。直したら node tools/store/compose.mjs を回し直す (用語の検査も走る)。",
+  "shots": ["01_home", "02_hero", "03_summon", "04_battle", "05_village", "06_roster"],
+  "captions": {
+    "ja": {
+      "01_home": ["離れている間も、", "放置報酬がたまる"],
+      "02_hero": ["個性あふれるキャラを", "集めて、育てよう"],
+      "03_summon": ["召喚で、新しい", "仲間を迎えよう"],
+      "04_battle": ["キャラ5体で、", "スキルを放って戦う"],
+      "05_village": ["建物を建てて、", "自分の村を広げよう"],
+      "06_roster": ["前衛と後衛を決めて、", "自分だけの編成を"]
+    },
+    "en": {
+      "01_home": ["Idle Rewards pile up", "even while you're away"],
+      "02_hero": ["Collect unique heroes", "and make them stronger"],
+      "03_summon": ["Summon new heroes", "and grow your roster"],
+      "04_battle": ["Battle with five heroes,", "unleashing their skills"],
+      "05_village": ["Build and expand", "your very own village"],
+      "06_roster": ["Set your Front and Back", "and craft your own Party"]
+    },
+    "ko": {
+      "01_home": ["자리를 비운 사이에도", "방치 보상이 쌓입니다"],
+      "02_hero": ["개성 넘치는 영웅을", "모으고 성장시키세요"],
+      "03_summon": ["소환으로 새로운", "영웅을 맞이하세요"],
+      "04_battle": ["영웅 5명이 펼치는", "스킬 전투"],
+      "05_village": ["건물을 건설하고", "나만의 마을을 확장하세요"],
+      "06_roster": ["전위와 후위를 정해", "나만의 편성을 완성하세요"]
+    },
+    "zh-Hans": {
+      "01_home": ["离开游戏的时候，", "挂机奖励也在累积"],
+      "02_hero": ["收集个性十足的英雄，", "再不断强化他们"],
+      "03_summon": ["通过召唤，", "迎来新的英雄"],
+      "04_battle": ["5名英雄出战，", "释放技能迎敌"],
+      "05_village": ["建造建筑，", "扩建属于你的村庄"],
+      "06_roster": ["安排前排与后排，", "组建专属编队"]
+    },
+    "zh-Hant": {
+      "01_home": ["離開遊戲的時候，", "掛機獎勵也在累積"],
+      "02_hero": ["收集個性十足的英雄，", "再不斷強化他們"],
+      "03_summon": ["透過召喚，", "迎來新的英雄"],
+      "04_battle": ["5名英雄出戰，", "施放技能迎敵"],
+      "05_village": ["建造建築，", "擴建屬於你的村莊"],
+      "06_roster": ["安排前排與後排，", "組建專屬編隊"]
+    }
+  }
+}

@@ -192,7 +192,7 @@ async function main() {
   let browser;
   let baseUrl = process.env.STORE_URL;
   if (process.env.STORE_WS) {
-    browser = await puppeteer.connect({ browserWSEndpoint: process.env.STORE_WS, defaultViewport: null });
+    browser = await puppeteer.connect({ browserWSEndpoint: process.env.STORE_WS, defaultViewport: null, protocolTimeout: 900_000 });
     log('開いたままの Chrome につなぎました');
   } else {
     server = await startDevServer({ port: Number(process.env.STORE_PORT ?? 5311) });

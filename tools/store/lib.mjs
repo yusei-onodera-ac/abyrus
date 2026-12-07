@@ -38,6 +38,8 @@ export async function launchChrome(puppeteer, extraArgs = []) {
   return puppeteer.launch({
     executablePath: CHROME,
     headless: true,
+    // 起動直後のゲームは重く (描画 3fps ほど)、ページへの問い合わせが何分も待たされることがある
+    protocolTimeout: 900_000,
     // 自分の Chrome だと分かるように、プロファイルの置き場所を決めておく (後始末で見分ける)
     userDataDir: path.join(storeRoot, '_tools', `chrome-profile-${process.pid}`),
     args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox', '--hide-scrollbars', '--force-color-profile=srgb', ...extraArgs],
