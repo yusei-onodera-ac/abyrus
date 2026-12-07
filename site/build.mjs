@@ -193,8 +193,11 @@ function renderMarkdown(src) {
       const header = cells(lines[0]);
       const sepOk = /^\|?[\s:|-]+\|?$/.test(lines[1]);
       const rows = lines.slice(sepOk ? 2 : 1).map(cells);
+      // a table of 4+ columns stacks into one card per row on a narrow screen (each cell gets its column's name: see .stack in style.css)
+      const stack = header.length >= 4;
+      const cell = (c, i, r) => (i === 0 && header.length === 2 ? `<th scope="row">${inline(c)}</th>` : `<td${stack ? ` data-label="${escapeHtml(header[i] ?? '')}"` : ''}>${inline(c)}</td>`);
       html.push(
-        `<div class="table-wrap"><table><thead><tr>${header.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => (i === 0 && header.length === 2 ? `<th scope="row">${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table></div>`,
+        `<div class="table-wrap${stack ? ' stack-wrap' : ''}"><table${stack ? ' class="stack"' : ''}><thead><tr>${header.map((c) => `<th>${inline(c)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => cell(c, i, r)).join('')}</tr>`).join('')}</tbody></table></div>`,
       );
     } else if (lines.every((l) => l.startsWith('>'))) {
       html.push(`<aside class="note">${lines.map((l) => inline(l.replace(/^>\s?/, ''))).join('<br>')}</aside>`);

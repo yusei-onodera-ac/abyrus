@@ -567,9 +567,11 @@ tbody th[scope='row'] {
   font-weight: 600;
   color: var(--gold-hi);
 }
-/* a table with more than two columns keeps its columns readable: scroll sideways */
-table:has(thead th:nth-child(3)) {
-  min-width: 34rem;
+/* a table with four or more columns keeps its columns readable (on a narrow screen it is stacked instead: see .stack below) */
+@media (min-width: 640px) {
+  table:has(thead th:nth-child(4)) {
+    min-width: 34rem;
+  }
 }
 .faq h3 {
   color: var(--gold-hi);
@@ -799,4 +801,61 @@ body.root {
     grid-template-columns: 9rem 1fr;
     gap: 0.8rem;
   }
+}
+
+/* a table of 4+ columns (the privacy policy's) becomes one card per row on a narrow screen: no sideways scrolling, each cell shows its column's name */
+@media (max-width: 639px) {
+  .stack-wrap {
+    border: 0;
+    overflow: visible;
+  }
+  table.stack,
+  table.stack tbody,
+  table.stack tr,
+  table.stack td {
+    display: block;
+    width: 100%;
+  }
+  table.stack {
+    min-width: 0;
+  }
+  table.stack thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  table.stack tr {
+    margin: 0 0 0.9rem;
+    border: 1px solid var(--line-soft);
+    border-radius: 10px;
+    background: var(--panel);
+    overflow: hidden;
+  }
+  table.stack td {
+    border-bottom: 1px solid var(--line-soft);
+    padding: 0.5rem 0.8rem;
+  }
+  table.stack td:last-child {
+    border-bottom: 0;
+  }
+  table.stack td::before {
+    content: attr(data-label);
+    display: block;
+    color: var(--gold);
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  table.stack td:first-child {
+    background: var(--panel-2);
+    color: var(--gold-hi);
+    font-weight: 600;
+  }
+  table.stack td:first-child::before {
+    display: none;
+  }
+}
+.hero-note a {
+  display: inline-block;
 }
