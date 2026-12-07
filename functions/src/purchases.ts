@@ -2,7 +2,7 @@
  * 本物の課金の、サーバー側: callable verifyPurchase。設計と手順は docs/PAYMENTS.md。
  *
  *   入力   { productId: ゲームの商品 ID, signedTransaction: StoreKit 2 の署名つき取引 (JWS) }
- *   出力   { ok: true, value: { productId, transactionId, environment } } か { ok: false, reason, message }
+ *   出力   { ok: true, value: { productId, transactionId, environment, purchaseDate } } か { ok: false, reason, message }
  *          (同盟の callable と同じ形。reason は、下の Reason)
  *
  * 流れ: サインイン必須 (request.auth.uid) -> 設定を読む -> iapVerify.ts で署名・Bundle ID・環境・商品・取り消しを確かめる
@@ -37,6 +37,8 @@ export interface VerifiedValue {
   productId: string;
   transactionId: string;
   environment: string;
+  /** 署名された取引の日時 (ミリ秒)。復元のとき、クライアントは、プレミアムパスの期間を、ここから数える。署名に無ければ null。 */
+  purchaseDate: number | null;
 }
 
 export type VerifyPurchaseResponse = { ok: true; value: VerifiedValue } | { ok: false; reason: PurchaseReason; message: string };
@@ -65,7 +67,7 @@ export async function handleVerifyPurchase(deps: { db: Firestore; getVerifier: V
       logger.warn('verifyPurchase: 別の人が使った取引です', { uid, transactionId: result.purchase.transactionId });
       return failure('used_by_other', 'この取引は、すでに使われています。');
     }
-    return { ok: true, value: { productId: result.purchase.gameProductId, transactionId: result.purchase.transactionId, environment: result.purchase.environment } };
+    return { ok: true, value: { productId: result.purchase.gameProductId, transactionId: result.purchase.transactionId, environment: result.purchase.environment, purchaseDate: result.purchase.purchaseDate } };
   } catch (err) {
     logger.error('verifyPurchase', err);
     return failure('error', 'うまくいきませんでした。もう一度ためしてください。');

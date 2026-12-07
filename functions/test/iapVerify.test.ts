@@ -24,6 +24,7 @@ test('正しい取引 (消耗型) は通る。取引 ID・環境・元の取引 
     assert.equal(r.purchase.transactionId, '2000000001');
     assert.equal(r.purchase.originalTransactionId, '2000000000000001');
     assert.equal(r.purchase.environment, 'Sandbox');
+    assert.equal(r.purchase.purchaseDate, 1_800_000_000_000); // 復元のとき、クライアントは、ここから期間を数える
   }
 });
 

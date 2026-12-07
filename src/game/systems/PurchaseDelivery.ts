@@ -4,6 +4,7 @@ import { PremiumSystem } from './PremiumSystem';
 import type { GrantedReward } from './RewardSystem';
 import type { SaveData } from './SaveSystem';
 import { ShopSystem } from './ShopSystem';
+import type { PassRestoration } from './StoreKitPayment';
 
 /** How many handed-over transaction ids the save remembers (oldest dropped). A transaction only comes back until it is finished,
  *  so a short list is enough: it only has to cover "the app died between saving and telling the store". */
@@ -32,9 +33,33 @@ function findProduct(productId: string): ShopProduct | undefined {
  * who has paid always gets the goods (the purchase is counted against the limit anyway). The caller saves, and only then tells the
  * store it is done (PaidReceipt.finish).
  */
+/** Remembers a handed-over transaction id (the newest PAID_KEEP). */
+function remember(save: SaveData, transactionId: string): void {
+  const paid = (save.shop.paid ??= []);
+  paid.push(transactionId);
+  if (paid.length > PAID_KEEP) paid.splice(0, paid.length - PAID_KEEP);
+}
+
 export const PurchaseDelivery = {
   isDelivered(save: SaveData, transactionId: string): boolean {
     return (save.shop.paid ?? []).includes(transactionId);
+  },
+
+  /**
+   * 購入の復元: the premium pass the store still lists as the player's (a transaction the save does not remember), handed to the save.
+   * Only the pass's PERIOD comes back (PremiumSystem.restore: from its purchase time, never more than the 30 days it paid for) - no
+   * 加入特典 pack: that was handed over when it was bought, and a transaction that was finished was handed over by definition.
+   * The id is remembered, so the same transaction is never applied twice. A product that is not restorable is refused (nothing remembered).
+   * The caller saves when the result is 'restored' or 'current'.
+   */
+  restore(save: SaveData, productId: string, transactionId: string, purchasedAt: number, now = Date.now()): PassRestoration | { kind: 'duplicate' } | { kind: 'unknown' } {
+    if (productId !== PREMIUM.productId) return { kind: 'unknown' };
+    if (this.isDelivered(save, transactionId)) return { kind: 'duplicate' };
+    if (!Number.isFinite(purchasedAt)) return { kind: 'unknown' };
+    if (!(PremiumSystem.periodEnd(Math.min(purchasedAt, now)) > now)) return { kind: 'expired' }; // (nothing remembered: it gives nothing, and the store lists it for good)
+    const expiresAt = PremiumSystem.restore(save, purchasedAt, now);
+    remember(save, transactionId);
+    return expiresAt === undefined ? { kind: 'current' } : { kind: 'restored', expiresAt };
   },
 
   /**
@@ -51,11 +76,7 @@ export const PurchaseDelivery = {
       if (!found) return { kind: 'unknown' };
       delivered = { kind: 'goods', product: found, goods: ShopSystem.completePaid(save, found, now) };
     }
-    if (transactionId !== undefined) {
-      const paid = (save.shop.paid ??= []);
-      paid.push(transactionId);
-      if (paid.length > PAID_KEEP) paid.splice(0, paid.length - PAID_KEEP);
-    }
+    if (transactionId !== undefined) remember(save, transactionId);
     return delivered;
   },
 };

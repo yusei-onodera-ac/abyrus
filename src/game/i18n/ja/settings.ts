@@ -88,4 +88,18 @@ export const settings = {
   'settings.delete.hint': '削除すると元には戻せません。',
   // DocumentViewer.ts
   'settings.document.updated': '最終更新日：{updatedAt}',
+  // SettingsScene.ts (購入の復元: docs/PAYMENTS.md)
+  'settings.section.purchases': '購入',
+  'settings.restore.label': '購入の復元',
+  'settings.restore.note': 'プレミアムパスの購入を復元します。魔晶石やパックなどの消耗品は、App Storeの仕様で復元できません。',
+  'settings.restore.button': '復元',
+  'settings.restore.working': '確認しています…',
+  'settings.restore.restored': 'プレミアムパスを復元しました（{month}/{day}まで）',
+  'settings.restore.current': 'プレミアムパスは加入中です（{month}/{day}まで）',
+  'settings.restore.expired': 'プレミアムパスの期間は終わっています',
+  'settings.restore.nothing': '復元できる購入はありません',
+  'settings.restore.claimed': 'この購入は、別のデータで使われています',
+  'settings.restore.later': '確認できませんでした。しばらくしてからもう一度お試しください',
+  'settings.restore.failed': '復元できませんでした',
+  'settings.restore.unavailable': 'この環境では購入を復元できません',
 } as const;

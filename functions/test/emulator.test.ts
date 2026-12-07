@@ -109,6 +109,7 @@ describe('verifyPurchase (検証 + 結びつけ)', { skip }, () => {
     const token = jws({ transactionId: id });
     const r = await ask('alice', 'gems-160', token);
     assert.ok(r.ok && r.value.productId === 'gems-160' && r.value.transactionId === id && r.value.environment === 'Sandbox');
+    assert.equal(r.ok && r.value.purchaseDate, 1_800_000_000_000); // (復元のとき、クライアントが期間を数えるもと)
     assert.equal((await db.doc(`purchases/${id}`).get()).get('uid'), 'alice');
     const again = await ask('alice', 'gems-160', token);
     assert.ok(again.ok && again.value.transactionId === id);

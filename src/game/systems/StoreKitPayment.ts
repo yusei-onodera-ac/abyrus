@@ -1,5 +1,5 @@
-import { STORE_PRODUCTS, gameProductIdOf, isStoreProduct, storeProductId } from '../data/storeProducts';
-import type { PaidReceipt, PaymentGateway, PaymentRequest, PaymentResult } from './PaymentSystem';
+import { STORE_PRODUCTS, gameProductIdOf, isRestorable, isStoreProduct, storeProductId } from '../data/storeProducts';
+import type { PaidReceipt, PaymentGateway, PaymentRequest, PaymentResult, RestoreResult } from './PaymentSystem';
 
 /**
  * The App Store gateway (StoreKit 2 through the Capacitor plugin @capgo/native-purchases): the part with the rules, with the plugin and
@@ -13,6 +13,10 @@ import type { PaidReceipt, PaymentGateway, PaymentRequest, PaymentResult } from 
  *    approved later) are picked up at launch and when the store announces them, checked by the server and handed over - the same way.
  *  - nothing is handed over twice: a transaction already in the save is only finished (PurchaseDelivery remembers the ids).
  *  - starting never waits for the store or the network: `start()` is called without `await`, and each step fails on its own.
+ *  - restore (the 購入の復元 button, `restore()`): only the premium pass (a non-renewing subscription) can come back - consumables are used up
+ *    and the store does not restore them. The store's current entitlement for the pass goes through the same server check and the same
+ *    "remember the transaction id" as a purchase, but gives back only the period it paid for (from its own purchase date: no extra days, no
+ *    join pack - that came with the purchase). A transaction the save already has is not applied again.
  *
  * ※ Not checked against a real device, the App Store or Apple's servers: the plugin's behaviour is read from its source (docs/PAYMENTS.md).
  */
@@ -26,6 +30,10 @@ export interface StoreTransaction {
   productIdentifier: string;
   /** The signed transaction (StoreKit 2 JWS): what the server checks. */
   jwsRepresentation?: string;
+  /** When it was bought (ISO 8601). Only read to pick the newest pass among the store's entitlements; the date that counts comes signed from the server. */
+  purchaseDate?: string;
+  /** Present on a transaction the store took back (a refund). */
+  revocationDate?: string;
 }
 
 export interface StoreProductInfo {
@@ -40,14 +48,18 @@ export interface StorePlugin {
   purchaseProduct(options: { productIdentifier: string; autoAcknowledgePurchases?: boolean }): Promise<StoreTransaction>;
   getUnfinishedTransactions(): Promise<{ transactions: StoreTransaction[] }>;
   finishTransaction(options: { transactionId: string }): Promise<void>;
+  /** iOS: `AppStore.sync()` - asks the App Store for the player's purchases (may ask for the Apple ID). Resolves with nothing: the transactions are read with getPurchases. */
+  restorePurchases(): Promise<void>;
+  /** iOS: `onlyCurrentEntitlements: true` reads StoreKit's `Transaction.currentEntitlements` (the signed-in Apple ID's, newest transaction per product; no consumables), each with its signed transaction. */
+  getPurchases(options?: { onlyCurrentEntitlements?: boolean }): Promise<{ purchases: StoreTransaction[] }>;
   addListener(event: 'transactionUpdated', listener: (transaction: StoreTransaction) => void): Promise<{ remove(): Promise<void> }>;
 }
 
 // ---------------------------------------------------------------------------------------------------- the server and the game's save
 
 export type VerifyOutcome =
-  /** The server says the transaction is real, this player's, and not used by anyone else. */
-  | { status: 'ok' }
+  /** The server says the transaction is real, this player's, and not used by anyone else. `purchaseDate` (ms) is the signed purchase time, when the server sends it. */
+  | { status: 'ok'; purchaseDate?: number }
   /** The store took it back (a refund): nothing to hand over; the transaction is finished and forgotten. */
   | { status: 'revoked' }
   /** The server refused it (wrong app, a product it does not sell ...). Left unfinished: the money was taken, so it is not thrown away. */
@@ -63,8 +75,11 @@ export interface PurchaseVerifier {
 /** The server's reply (functions/src/purchases.ts) as a VerifyOutcome. Anything that is not a clear answer is 'retry'. */
 export function outcomeOfResponse(data: unknown): VerifyOutcome {
   if (typeof data !== 'object' || data === null) return { status: 'retry' };
-  const body = data as { ok?: unknown; reason?: unknown };
-  if (body.ok === true) return { status: 'ok' };
+  const body = data as { ok?: unknown; reason?: unknown; value?: { purchaseDate?: unknown } | null };
+  if (body.ok === true) {
+    const date = body.value?.purchaseDate;
+    return typeof date === 'number' && Number.isFinite(date) ? { status: 'ok', purchaseDate: date } : { status: 'ok' };
+  }
   const reason = typeof body.reason === 'string' ? body.reason : '';
   if (reason === 'revoked') return { status: 'revoked' };
   if (reason === '' || reason === 'retry' || reason === 'error' || reason === 'not_signed_in') return { status: 'retry' };
@@ -75,7 +90,18 @@ export interface StoreDelivery {
   isDelivered(transactionId: string): boolean;
   /** Hands the goods over and saves (and shows what came). 'not_ready' = there is no save to put them in yet (the game is still starting). */
   deliver(productId: string, transactionId: string): 'delivered' | 'duplicate' | 'unknown' | 'not_ready';
+  /** Gives the premium pass's period back for a restored transaction (from `purchasedAt`, ms), remembers the id, saves. 'not_ready' = no save yet. */
+  restorePass(transactionId: string, purchasedAt: number): PassRestoration | { kind: 'duplicate' } | { kind: 'unknown' } | { kind: 'not_ready' };
 }
+
+/** What handing a restored pass to the save came to (PurchaseDelivery.restore). */
+export type PassRestoration =
+  /** The pass now lasts until `expiresAt` (ms). */
+  | { kind: 'restored'; expiresAt: number }
+  /** The pass lasts at least as long already: nothing changed (the id is remembered now). */
+  | { kind: 'current' }
+  /** The 30 days it paid for are over: nothing to give back. */
+  | { kind: 'expired' };
 
 // ---------------------------------------------------------------------------------------------------- the gateway
 
@@ -117,6 +143,8 @@ export class StoreKitGateway implements PaymentGateway {
   private busy = new Set<string>();
   private retryAttempt = 0;
   private retryScheduled = false;
+  /** The restore in progress (a second tap on the button joins it instead of starting another). */
+  private restoring: Promise<RestoreResult> | undefined;
 
   constructor(deps: StoreGatewayDeps) {
     this.plugin = deps.plugin;
@@ -286,6 +314,71 @@ export class StoreKitGateway implements PaymentGateway {
       this.retryScheduled = false;
       void this.recover();
     }, delay);
+  }
+
+  // --- restoring ---------------------------------------------------------------
+
+  /**
+   * 購入の復元. 1) the store syncs with the App Store (AppStore.sync: may ask for the Apple ID). 2) anything still unfinished is handled the
+   * usual way (a payment the sync brought in is handed over in full, like a purchase). 3) the store's current entitlement for the pass
+   * is checked by the server and, if the save does not have it, its period is given back. Never rejects. A second call while one runs
+   * waits for that one.
+   */
+  restore(): Promise<RestoreResult> {
+    this.restoring ??= this.runRestore().finally(() => {
+      this.restoring = undefined;
+    });
+    return this.restoring;
+  }
+
+  private async runRestore(): Promise<RestoreResult> {
+    try {
+      await this.plugin.restorePurchases();
+    } catch (err) {
+      return /cancel/i.test(messageOf(err)) ? { status: 'cancelled' } : { status: 'failed', message: messageOf(err) };
+    }
+    await this.recover();
+    let purchases: StoreTransaction[];
+    try {
+      purchases = (await this.plugin.getPurchases({ onlyCurrentEntitlements: true })).purchases ?? [];
+    } catch (err) {
+      return { status: 'failed', message: messageOf(err) };
+    }
+    // (only what can come back, and not what the store took back; consumables never appear here, but are ignored if they did)
+    const passes = purchases.filter((p) => !!p?.transactionId && !p.revocationDate && isRestorable(gameProductIdOf(p.productIdentifier) ?? ''));
+    if (passes.length === 0) return { status: 'nothing' };
+    // (the store lists the newest transaction per product, so this is one; if it ever were more, the newest one is the one to give back)
+    const time = (p: StoreTransaction): number => (p.purchaseDate ? Date.parse(p.purchaseDate) : NaN) || 0;
+    const newest = passes.reduce((best, p) => (time(p) > time(best) ? p : best));
+    return this.restorePass(newest);
+  }
+
+  private async restorePass(transaction: StoreTransaction): Promise<RestoreResult> {
+    const id = transaction.transactionId;
+    const gameId = gameProductIdOf(transaction.productIdentifier);
+    if (!gameId) return { status: 'nothing' };
+    if (this.busy.has(id)) return { status: 'later' }; // (the listener or a recovery has this one in hand right now)
+    this.busy.add(id);
+    try {
+      if (this.delivery.isDelivered(id)) return { status: 'current' }; // (bought here, or restored before: the server is not needed)
+      const jws = transaction.jwsRepresentation;
+      if (!jws) return { status: 'failed', message: 'no signed transaction' };
+      const outcome = await this.verifier.verify(gameId, jws);
+      if (outcome.status === 'retry') return { status: 'later' };
+      if (outcome.status === 'revoked') return { status: 'nothing' }; // (refunded: nothing to give back)
+      if (outcome.status === 'rejected') return outcome.reason === 'used_by_other' ? { status: 'claimed' } : { status: 'failed', message: outcome.reason };
+      // (the period is counted from the purchase time the server signed; without it nothing can be worked out)
+      if (typeof outcome.purchaseDate !== 'number') return { status: 'failed', message: 'no purchase date' };
+      const given = this.delivery.restorePass(id, outcome.purchaseDate);
+      if (given.kind === 'not_ready') return { status: 'later' };
+      if (given.kind === 'unknown') return { status: 'failed', message: 'not restorable' };
+      if (given.kind === 'restored') return { status: 'restored', expiresAt: given.expiresAt };
+      return { status: given.kind === 'expired' ? 'expired' : 'current' }; // ('duplicate' too: the save has it)
+    } catch (err) {
+      return { status: 'failed', message: messageOf(err) };
+    } finally {
+      this.busy.delete(id);
+    }
   }
 
   // --- starting ----------------------------------------------------------------

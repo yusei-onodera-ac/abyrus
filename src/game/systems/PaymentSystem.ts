@@ -39,6 +39,27 @@ export type PaymentResult =
   | { status: 'later' }
   | { status: 'failed'; message?: string };
 
+/** What 購入の復元 (the Restore Purchases button) came to. Only the premium pass can come back (consumables are used up and the store does not
+ *  restore them): docs/PAYMENTS.md. */
+export type RestoreResult =
+  /** The pass was given back; it lasts until `expiresAt` (ms). */
+  | { status: 'restored'; expiresAt: number }
+  /** The save already has this pass (nothing changed). */
+  | { status: 'current' }
+  /** The pass was bought but its period is over. */
+  | { status: 'expired' }
+  /** The store has nothing that can be restored. */
+  | { status: 'nothing' }
+  /** The pass was first used by other game data (another install or device): this one cannot take it. */
+  | { status: 'claimed' }
+  /** Could not be checked now (no connection to the server ...): try again later. */
+  | { status: 'later' }
+  /** The player backed out of the store's sign-in. */
+  | { status: 'cancelled' }
+  /** No store behind this build. */
+  | { status: 'unavailable' }
+  | { status: 'failed'; message?: string };
+
 export interface PaymentGateway {
   /** True when nobody is really charged (shown to the player on the confirm dialog). */
   readonly isTest: boolean;
@@ -50,11 +71,15 @@ export interface PaymentGateway {
   canSell?(productId: string): boolean;
   /** Asks the store for its prices again if they have not arrived. Resolves true when something new came in. Never rejects. */
   refreshPrices?(): Promise<boolean>;
+  /** 購入の復元. Absent when there is no store to restore from (the web build): the settings screen then has no button. Never rejects. */
+  restore?(): Promise<RestoreResult>;
 }
 
 const testGateway: PaymentGateway = {
   isTest: true,
   purchase: () => Promise.resolve({ status: 'paid' }),
+  // (a dev build has no store: there is never anything to restore; the button is there so the screen can be tried)
+  restore: () => Promise.resolve({ status: 'nothing' }),
 };
 
 const unavailableGateway: PaymentGateway = {
@@ -82,5 +107,20 @@ export const PaymentSystem = {
   /** Whether a yen product can be bought at all through the current gateway (true when the gateway does not say). */
   canSell(productId: string): boolean {
     return current.canSell?.(productId) ?? true;
+  },
+
+  /** Whether there is a store to restore purchases from (the settings screen shows its 購入の復元 button only then). */
+  canRestore(): boolean {
+    return current.restore !== undefined;
+  },
+
+  /** 購入の復元 through the current gateway. Never rejects. */
+  async restore(): Promise<RestoreResult> {
+    if (!current.restore) return { status: 'unavailable' };
+    try {
+      return await current.restore();
+    } catch (err) {
+      return { status: 'failed', message: err instanceof Error ? err.message : String(err) };
+    }
   },
 };

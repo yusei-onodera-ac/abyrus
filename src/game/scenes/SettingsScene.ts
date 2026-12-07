@@ -21,6 +21,8 @@ import {
   type ReportKind,
   type VolumeKind,
 } from '../systems/SettingsSystem';
+import { PaymentSystem, type RestoreResult } from '../systems/PaymentSystem';
+import { PremiumSystem } from '../systems/PremiumSystem';
 import { formatPlayerId } from '../systems/SocialSystem';
 import { SoundSystem } from '../systems/SoundSystem';
 import { TransferSystem, formatWhen } from '../systems/TransferSystem';
@@ -54,6 +56,8 @@ export class SettingsScene extends InboxScene {
     return t('settings.title');
   }
   protected emptyText = '';
+  /** A 購入の復元 is running (a second tap waits for it). */
+  private restoring = false;
 
   constructor() {
     super('Settings');
@@ -110,6 +114,7 @@ export class SettingsScene extends InboxScene {
 
     cards.push(this.sectionCard(TRANSFER_TEXT.settings.section));
     cards.push(...this.transferCards(guard));
+    cards.push(...this.purchaseCards(guard));
 
     cards.push(this.sectionCard(t('settings.section.home')));
     cards.push(
@@ -282,6 +287,22 @@ export class SettingsScene extends InboxScene {
     return cards;
   }
 
+  /** 購入の復元: only where there is a store to restore from (the iOS app; a dev build has a stand-in). Apple wants a way to restore what can be
+   *  restored - here the premium pass (docs/PAYMENTS.md). The note says why 魔晶石 and the packs are not part of it. */
+  private purchaseCards(guard: () => boolean): InboxCard[] {
+    if (!PaymentSystem.canRestore()) return [];
+    return [
+      this.sectionCard(t('settings.section.purchases')),
+      this.valueCard({
+        label: t('settings.restore.label'),
+        value: '',
+        note: t('settings.restore.note'),
+        buttons: [{ label: t('settings.restore.button'), variant: 'wood', onTap: () => this.restorePurchases() }],
+        guard,
+      }),
+    ];
+  }
+
   /** プレイヤーID: shown big, copyable, never editable. */
   private idCard(guard: () => boolean): InboxCard {
     const card = this.valueCard({
@@ -431,6 +452,47 @@ export class SettingsScene extends InboxScene {
   private async copyId(): Promise<void> {
     const ok = await copyText(this.save.social.playerId);
     if (this.scene.isActive()) showToast(this, ok ? t('settings.toast.idCopied') : t('settings.toast.copyFailed'), ok ? '#f0ecff' : '#ff8a8a');
+  }
+
+  /** The 復元 button: asks the store (it may ask for the Apple ID, and take a few seconds), then says in a toast what came of it. */
+  private restorePurchases(): void {
+    if (this.restoring) return;
+    this.restoring = true;
+    showToast(this, t('settings.restore.working'));
+    void PaymentSystem.restore().then((result) => {
+      this.restoring = false;
+      if (!this.scene.isActive()) return;
+      const message = this.restoreMessage(result);
+      if (message) showToast(this, message.text, message.color);
+    });
+  }
+
+  private restoreMessage(result: RestoreResult): { text: string; color?: string } | undefined {
+    const until = (expiresAt: number) => {
+      const date = new Date(expiresAt);
+      return { month: date.getMonth() + 1, day: date.getDate() };
+    };
+    switch (result.status) {
+      case 'restored':
+        return { text: t('settings.restore.restored', until(result.expiresAt)) };
+      case 'current':
+        // (the save already has it: say how it stands - the pass may have run out since)
+        return PremiumSystem.isActive(this.save) ? { text: t('settings.restore.current', until(this.save.premium.expiresAt)) } : { text: t('settings.restore.expired'), color: '#ffd98a' };
+      case 'expired':
+        return { text: t('settings.restore.expired'), color: '#ffd98a' };
+      case 'nothing':
+        return { text: t('settings.restore.nothing') };
+      case 'claimed':
+        return { text: t('settings.restore.claimed'), color: '#ff8a8a' };
+      case 'later':
+        return { text: t('settings.restore.later'), color: '#ffd98a' };
+      case 'cancelled':
+        return undefined;
+      case 'unavailable':
+        return { text: t('settings.restore.unavailable'), color: '#ff8a8a' };
+      case 'failed':
+        return { text: t('settings.restore.failed'), color: '#ff8a8a' };
+    }
   }
 
   private issueTransfer(): void {

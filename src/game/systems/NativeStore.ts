@@ -1,4 +1,5 @@
 import type Phaser from 'phaser';
+import { PREMIUM } from '../data/premium';
 import { PurchaseNotices } from '../ui/PurchaseNotices';
 import { getFirebaseConfig, getFunctionsRegion, isLeaderboardConfigured } from './firebaseConfig';
 import { PaymentSystem } from './PaymentSystem';
@@ -46,7 +47,7 @@ const callableVerifier: PurchaseVerifier = {
 };
 
 /** Hands a payment over to the game's current save (the registry's: a restored or reset save replaces the object), saves, and shows what came. */
-function gameDelivery(game: Phaser.Game): StoreDelivery {
+export function gameDelivery(game: Phaser.Game): StoreDelivery {
   const current = (): SaveData | undefined => game.registry.get('save') as SaveData | undefined;
   return {
     isDelivered: (transactionId) => {
@@ -61,6 +62,13 @@ function gameDelivery(game: Phaser.Game): StoreDelivery {
       SaveSystem.save(save);
       PurchaseNotices.push(game, delivery);
       return 'delivered';
+    },
+    restorePass: (transactionId, purchasedAt) => {
+      const save = current();
+      if (!save) return { kind: 'not_ready' };
+      const restoration = PurchaseDelivery.restore(save, PREMIUM.productId, transactionId, purchasedAt);
+      if (restoration.kind === 'restored' || restoration.kind === 'current') SaveSystem.save(save); // (the screen that asked tells the player; no popup of its own)
+      return restoration;
     },
   };
 }

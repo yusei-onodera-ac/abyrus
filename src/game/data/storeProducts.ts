@@ -48,3 +48,11 @@ export function isStoreProduct(gameId: string): boolean {
 export function gameProductIdOf(storeId: string): string | undefined {
   return STORE_PRODUCTS.find((p) => storeProductId(p.gameId) === storeId)?.gameId;
 }
+
+/**
+ * 「購入の復元」で戻せる品か。自動更新しない定期購入 (プレミアムパス) だけ。消耗型 (魔晶石・パック) は、使い切るものなので、
+ * App Store も復元しない (取引は finish すると消える)。docs/PAYMENTS.md の「購入の復元」。
+ */
+export function isRestorable(gameId: string): boolean {
+  return STORE_PRODUCTS.some((p) => p.gameId === gameId && p.kind === 'nonRenewing');
+}

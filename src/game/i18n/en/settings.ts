@@ -90,4 +90,18 @@ export const settings: Part<'settings'> = {
   'settings.delete.hint': 'Deleting cannot be undone.',
   // DocumentViewer.ts
   'settings.document.updated': 'Last updated: {updatedAt}',
+  // SettingsScene.ts (購入の復元: docs/PAYMENTS.md)
+  'settings.section.purchases': 'Purchases',
+  'settings.restore.label': 'Restore Purchases',
+  'settings.restore.note': 'Restores your Premium Pass. Consumables such as Gems and Value Packs cannot be restored (App Store rule).',
+  'settings.restore.button': 'Restore',
+  'settings.restore.working': 'Checking…',
+  'settings.restore.restored': 'Premium Pass restored (until {month}/{day})',
+  'settings.restore.current': 'Premium Pass is active (until {month}/{day})',
+  'settings.restore.expired': 'Your Premium Pass period has ended',
+  'settings.restore.nothing': 'No purchases to restore',
+  'settings.restore.claimed': 'This purchase is used by other game data',
+  'settings.restore.later': 'Could not check. Please try again later',
+  'settings.restore.failed': 'Could not restore purchases',
+  'settings.restore.unavailable': 'Purchases cannot be restored here',
 };

@@ -88,4 +88,18 @@ export const settings: Part<'settings'> = {
   'settings.deleteAccount.message': '이 기기의 데이터(영웅·소지품·친구·설정 등)를 모두 삭제하고 처음부터 시작합니다.\n이 작업은 되돌릴 수 없습니다.',
   'settings.delete.hint': '삭제하면 되돌릴 수 없습니다.',
   'settings.document.updated': '최종 업데이트: {updatedAt}',
+  // SettingsScene.ts (購入の復元: docs/PAYMENTS.md)
+  'settings.section.purchases': '구매',
+  'settings.restore.label': '구매 복원',
+  'settings.restore.note': '프리미엄 패스 구매를 복원합니다. 마정석이나 패키지 같은 소모성 상품은 App Store 정책상 복원할 수 없습니다.',
+  'settings.restore.button': '복원',
+  'settings.restore.working': '확인하는 중…',
+  'settings.restore.restored': '프리미엄 패스를 복원했습니다 ({month}/{day}까지)',
+  'settings.restore.current': '프리미엄 패스 가입 중입니다 ({month}/{day}까지)',
+  'settings.restore.expired': '프리미엄 패스 기간이 끝났습니다',
+  'settings.restore.nothing': '복원할 구매 내역이 없습니다',
+  'settings.restore.claimed': '이 구매는 다른 데이터에서 사용 중입니다',
+  'settings.restore.later': '확인하지 못했습니다. 잠시 후 다시 시도해 주세요',
+  'settings.restore.failed': '복원하지 못했습니다',
+  'settings.restore.unavailable': '이 환경에서는 구매를 복원할 수 없습니다',
 };
