@@ -33,20 +33,20 @@ const SANS = {
   'zh-Hans': '"PingFang SC", "Microsoft YaHei", "Noto Sans SC"',
   'zh-Hant': '"PingFang TC", "Microsoft JhengHei", "Noto Sans TC"',
 };
-/** この Windows で、見出しの字を実際に描くフォント (CDP で確かめる)。ここに無いフォントで描かれたら、字形が違うので失敗にする。 */
+/** この Windows で、見出しの字を実際に描くフォント (CDP で確かめる。Arial は太字で Arial Black になる)。ここに無いフォントで描かれたら、字形が違うので失敗にする。 */
 const EXPECTED_FONTS = {
-  ja: ['Arial', 'Noto Sans JP'],
-  en: ['Arial'],
-  ko: ['Arial', 'Malgun Gothic'],
-  'zh-Hans': ['Arial', 'Microsoft YaHei'],
-  'zh-Hant': ['Arial', 'Microsoft JhengHei'],
+  ja: ['Arial', 'Arial Black', 'Noto Sans JP'],
+  en: ['Arial', 'Arial Black'],
+  ko: ['Arial', 'Arial Black', 'Malgun Gothic'],
+  'zh-Hans': ['Arial', 'Arial Black', 'Microsoft YaHei'],
+  'zh-Hant': ['Arial', 'Arial Black', 'Microsoft JhengHei'],
 };
 const HTML_LANG = { ja: 'ja', en: 'en', ko: 'ko', 'zh-Hans': 'zh-Hans', 'zh-Hant': 'zh-Hant' };
 
 // ---- 見出しの検査 (用語集 docs/I18N.md §5 とのずれを、書いた時点で止める)
-/** どの言語でも使わない語: ガチャ・ギルド・キャラクター (用語集: 召喚 / 同盟 / キャラ = Hero)。 */
+/** 使わない語: ギルド・キャラクター (用語集: 同盟 / キャラ = Hero)。「ガチャ」は、英語・韓国語・中国語では使わない (日本語は、画面が「ガチャ」と出すので、合わせる)。 */
 const FORBIDDEN = {
-  ja: /ガチャ|ギルド|キャラクター/,
+  ja: /ギルド|キャラクター/,
   en: /gacha|guild|character/i,
   ko: /가챠|뽑기|길드|캐릭터/,
   'zh-Hans': /抽卡|公会|角色/,
@@ -58,7 +58,7 @@ const ABBREV = /\d\s*[万億兆萬亿만억]|\d+\s?[KkMm]\b/;
 const REQUIRED = {
   '01_home': { ja: ['放置報酬'], en: ['Idle Rewards'], ko: ['방치 보상'], 'zh-Hans': ['挂机奖励'], 'zh-Hant': ['掛機獎勵'] },
   '02_hero': { ja: ['キャラ'], en: ['hero'], ko: ['영웅'], 'zh-Hans': ['英雄'], 'zh-Hant': ['英雄'] },
-  '03_summon': { ja: ['召喚'], en: ['Summon'], ko: ['소환'], 'zh-Hans': ['召唤'], 'zh-Hant': ['召喚'] },
+  '03_summon': { ja: ['ガチャ', '召喚'], en: ['Summon'], ko: ['소환'], 'zh-Hans': ['召唤'], 'zh-Hant': ['召喚'] },
   '04_battle': { ja: ['キャラ'], en: ['hero'], ko: ['영웅'], 'zh-Hans': ['英雄'], 'zh-Hant': ['英雄'] },
   '05_village': { ja: ['村'], en: ['village'], ko: ['마을'], 'zh-Hans': ['村庄'], 'zh-Hant': ['村莊'] },
   '06_roster': { ja: ['前衛', '編成'], en: ['Front', 'Party'], ko: ['전위', '편성'], 'zh-Hans': ['前排', '编队'], 'zh-Hant': ['前排', '編隊'] },
