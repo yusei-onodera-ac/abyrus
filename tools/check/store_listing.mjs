@@ -171,11 +171,14 @@ function checkLocale(locale) {
       if (n.bytes > spec.maxBytes) add('ERROR', key, `${n.bytes} bytes で、公式の上限 ${spec.maxBytes} bytes を超えている (字数なら ${n.chars} 字。字数で入る案は keywords_long へ)`);
     }
     if (key === 'keywords_long') limit = `${n.chars}/${spec.maxChars} 字 (${n.bytes} bytes。公式は bytes なので、ASC が字数で数えると分かるまで使わない)`;
-    if (key === 'keywords' || key === 'keywords_long') checkKeywords(key, text, fields, add);
+    if (key === 'keywords' || key === 'keywords_long') {
+      checkKeywords(key, text, fields, add);
+      for (const re of terms.forbid) if (re.test(text)) add('ERROR', key, `使わない語 ${re} が入っている (docs/I18N.md 5 章)`);
+    }
     if (spec.url) checkUrl(locale, key, text, add);
     rows.push([key, limit || `${n.chars} 字`]);
     if (key !== 'keywords' && key !== 'keywords_long' && !spec.url) checkText(locale, key, text, terms, add);
-    if (key === 'description' || key === 'promotional_text') {
+    if (key !== 'keywords' && key !== 'keywords_long' && !spec.url && key !== 'copyright') {
       for (const re of terms.forbid) if (re.test(text)) add('ERROR', key, `使わない語 ${re} が入っている (docs/I18N.md 5 章)`);
     }
   }
