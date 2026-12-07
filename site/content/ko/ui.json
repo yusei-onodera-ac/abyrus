@@ -1,0 +1,61 @@
+{
+  "langName": "한국어",
+  "skip": "본문으로 건너뛰기",
+  "language": "언어",
+  "menu": "메뉴",
+  "legalMenu": "약관 및 표기",
+  "nav": {
+    "home": "홈",
+    "terms": "이용약관",
+    "privacy": "개인정보 처리방침",
+    "commerce": "구매 안내",
+    "support": "고객 지원",
+    "rates": "소환 확률"
+  },
+  "onRequest": {
+    "address": "요청이 있으면 지체 없이 공개합니다. {{contact.email}}로 문의해 주세요.",
+    "phone": "요청이 있으면 지체 없이 공개합니다. {{contact.email}}로 문의해 주세요."
+  },
+  "page": {
+    "enacted": "시행일",
+    "updated": "최종 수정일"
+  },
+  "footer": {
+    "copyright": "© {{operator.name}}"
+  },
+  "home": {
+    "title": "방치형 소환 영웅 RPG",
+    "description": "ABYRUS는 영웅을 소환해 모으고 키워서 스테이지와 동맹 보스에 도전하는 방치형 RPG입니다. iOS 앱의 공식 사이트입니다.",
+    "eyebrow": "방치 × 소환 RPG",
+    "tagline": "제로의 아이가 되어 영웅을 모으세요",
+    "lead": "무한 주판이 폭주하여 생명의 힘이 숫자가 된 세계. 영웅을 소환하고 키우며, 자릿수가 계속 올라가는 데미지의 쾌감을 쫓아 보세요.",
+    "storeApple": "App Store",
+    "storeLive": "다운로드",
+    "storeSoon": "곧 공개",
+    "platform": "iOS {{service.minIos}} 이상",
+    "randomNote": "확률형 아이템 포함 (소환).",
+    "ratesLink": "소환 확률 보기",
+    "heroAlt": "ABYRUS 키 아트",
+    "featuresTitle": "게임의 특징",
+    "features": [
+      { "img": "adventure", "title": "스테이지 공략", "text": "스테이지를 진행하며 골드와 소재를 모읍니다. 전투는 자동으로 진행되고, 필살기는 탭해서 발동할 수 있습니다." },
+      { "img": "summon", "title": "영웅 소환", "text": "마정석으로 소환해 영웅을 모읍니다. 소환 확률은 앱 안과 이 사이트에서 공개하고 있습니다." },
+      { "img": "party", "title": "편성과 육성", "text": "전열과 후열을 조합해 편성하고, 레벨, 페이즈, 스킬, 장비로 영웅을 키웁니다." },
+      { "img": "alliance", "title": "동맹", "text": "동맹에 가입해 동료와 서로 도우며 동맹 미션과 보스에 도전합니다." },
+      { "img": "infinite", "title": "무한 모드", "text": "어디까지 갈 수 있는지 도전하고, 랭킹에서 겨룹니다." },
+      { "img": "village", "title": "마을 건설", "text": "건물을 지어 마을을 발전시킵니다. 마을은 골드를 벌어 줍니다." }
+    ],
+    "shotsTitle": "스크린샷",
+    "shotAlt": "스크린샷",
+    "shotsSoon": "준비 중",
+    "newsTitle": "공지",
+    "newsEmpty": "아직 공지가 없습니다.",
+    "notesTitle": "이용 안내",
+    "notes": [
+      "앱 내 구매(마정석, 특가 패키지 등)가 있습니다. 결제는 Apple을 통해 이루어집니다.",
+      "소환에는 확률 요소가 있습니다. 특정 영웅을 반드시 얻을 수 있는 것은 아닙니다. 확률은 '소환 확률' 페이지에서 공개하고 있습니다.",
+      "동맹, 랭킹, 데이터 이전에는 인터넷 연결이 필요합니다.",
+      "이 버전에서는 광고를 표시하지 않습니다."
+    ]
+  }
+}

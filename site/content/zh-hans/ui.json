@@ -1,0 +1,61 @@
+{
+  "langName": "简体中文",
+  "skip": "跳到正文",
+  "language": "语言",
+  "menu": "菜单",
+  "legalMenu": "条款与声明",
+  "nav": {
+    "home": "首页",
+    "terms": "使用条款",
+    "privacy": "隐私政策",
+    "commerce": "购买说明",
+    "support": "客服支持",
+    "rates": "召唤概率"
+  },
+  "onRequest": {
+    "address": "如有要求，我们将立即公开。请通过 {{contact.email}} 联系我们。",
+    "phone": "如有要求，我们将立即公开。请通过 {{contact.email}} 联系我们。"
+  },
+  "page": {
+    "enacted": "生效日期",
+    "updated": "最后更新日期"
+  },
+  "footer": {
+    "copyright": "© {{operator.name}}"
+  },
+  "home": {
+    "title": "挂机 × 召唤的英雄 RPG",
+    "description": "ABYRUS 是一款挂机型 RPG：召唤并收集英雄、培养他们，去挑战关卡和同盟首领。这里是 iOS 应用的官方网站。",
+    "eyebrow": "挂机 × 召唤 RPG",
+    "tagline": "成为零之子，聚集英雄吧",
+    "lead": "无限算盘失控，生命的力量化为了数字。召唤英雄、培养英雄，追逐伤害数字一位位攀升的快感吧。",
+    "storeApple": "App Store",
+    "storeLive": "下载",
+    "storeSoon": "即将上线",
+    "platform": "支持 iOS {{service.minIos}} 及以上",
+    "randomNote": "含有随机道具购买（召唤）。",
+    "ratesLink": "查看召唤概率",
+    "heroAlt": "ABYRUS 宣传插画",
+    "featuresTitle": "游戏特色",
+    "features": [
+      { "img": "adventure", "title": "关卡冒险", "text": "推进关卡，收集金币和素材。战斗自动进行，也可以点击发动必杀技。" },
+      { "img": "summon", "title": "召唤英雄", "text": "用魔晶石召唤并收集英雄。召唤概率在应用内和本网站都有公布。" },
+      { "img": "party", "title": "编队与培养", "text": "组合前排和后排编成队伍，通过等级、阶段、技能和装备培养英雄。" },
+      { "img": "alliance", "title": "同盟", "text": "加入同盟，与伙伴互相帮助，一起挑战同盟任务和首领。" },
+      { "img": "infinite", "title": "无限模式", "text": "挑战能走多远，在排行榜上一较高下。" },
+      { "img": "village", "title": "建设村庄", "text": "建造建筑，让村庄发展壮大。村庄会为你赚取金币。" }
+    ],
+    "shotsTitle": "游戏截图",
+    "shotAlt": "游戏截图",
+    "shotsSoon": "准备中",
+    "newsTitle": "公告",
+    "newsEmpty": "目前没有公告。",
+    "notesTitle": "使用须知",
+    "notes": [
+      "游戏内有应用内购买（魔晶石、超值礼包等）。付款由 Apple 处理。",
+      "召唤带有随机性，不保证一定能获得特定英雄。概率公布在“召唤概率”页面。",
+      "同盟、排行榜和数据迁移需要连接互联网。",
+      "本版本不显示广告。"
+    ]
+  }
+}

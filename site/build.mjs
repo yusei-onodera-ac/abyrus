@@ -51,7 +51,9 @@ const read = (...p) => readFileSync(path.join(here, ...p), 'utf8').replace(/\r\n
 const readJson = (...p) => JSON.parse(read(...p));
 
 function loadConfig() {
-  const raw = readJson('config.json');
+  // (--config=path or SITE_CONFIG: another config file, e.g. to try a filled-in one; the default is site/config.json)
+  const custom = process.argv.find((x) => x.startsWith('--config='))?.slice(9) ?? process.env.SITE_CONFIG;
+  const raw = custom ? JSON.parse(readFileSync(path.resolve(custom), 'utf8')) : readJson('config.json');
   const strip = (v) => {
     if (Array.isArray(v)) return v.map(strip);
     if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).filter(([k]) => !k.startsWith('_')).map(([k, x]) => [k, strip(x)]));

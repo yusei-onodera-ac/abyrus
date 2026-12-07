@@ -1,0 +1,85 @@
+{
+  "langName": "繁體中文",
+  "skip": "跳到正文",
+  "language": "語言",
+  "menu": "選單",
+  "legalMenu": "條款與宣告",
+  "nav": {
+    "home": "首頁",
+    "terms": "使用條款",
+    "privacy": "隱私政策",
+    "commerce": "購買說明",
+    "support": "客服支援",
+    "rates": "召喚機率"
+  },
+  "onRequest": {
+    "address": "如有要求，我們將立即公開。請透過 {{contact.email}} 聯絡我們。",
+    "phone": "如有要求，我們將立即公開。請透過 {{contact.email}} 聯絡我們。"
+  },
+  "page": {
+    "enacted": "生效日期",
+    "updated": "最後更新日期"
+  },
+  "footer": {
+    "copyright": "© {{operator.name}}"
+  },
+  "home": {
+    "title": "掛機 × 召喚的英雄 RPG",
+    "description": "ABYRUS 是一款掛機型 RPG：召喚並收集英雄、培養他們，去挑戰關卡和同盟首領。這裡是 iOS 應用程式的官方網站。",
+    "eyebrow": "掛機 × 召喚 RPG",
+    "tagline": "成為零之子，聚集英雄吧",
+    "lead": "無限算盤失控，生命的力量化為了數字。召喚英雄、培養英雄，追逐傷害數字一位位攀升的快感吧。",
+    "storeApple": "App Store",
+    "storeLive": "下載",
+    "storeSoon": "即將上線",
+    "platform": "支援 iOS {{service.minIos}} 及以上",
+    "randomNote": "含有隨機道具購買（召喚）。",
+    "ratesLink": "查看召喚機率",
+    "heroAlt": "ABYRUS 宣傳插畫",
+    "featuresTitle": "遊戲特色",
+    "features": [
+      {
+        "img": "adventure",
+        "title": "關卡冒險",
+        "text": "推進關卡，收集金幣和素材。戰鬥自動進行，也可以點擊發動必殺技。"
+      },
+      {
+        "img": "summon",
+        "title": "召喚英雄",
+        "text": "用魔晶石召喚並收集英雄。召喚機率在應用程式內和本網站都有公佈。"
+      },
+      {
+        "img": "party",
+        "title": "編隊與培養",
+        "text": "組合前排和後排編成隊伍，透過等級、階段、技能和裝備培養英雄。"
+      },
+      {
+        "img": "alliance",
+        "title": "同盟",
+        "text": "加入同盟，與夥伴互相幫助，一起挑戰同盟任務和首領。"
+      },
+      {
+        "img": "infinite",
+        "title": "無限模式",
+        "text": "挑戰能走多遠，在排行榜上一較高下。"
+      },
+      {
+        "img": "village",
+        "title": "建設村莊",
+        "text": "建造建築，讓村莊發展壯大。村莊會為你賺取金幣。"
+      }
+    ],
+    "shotsTitle": "遊戲截圖",
+    "shotAlt": "遊戲截圖",
+    "shotsSoon": "準備中",
+    "newsTitle": "公告",
+    "newsEmpty": "目前沒有公告。",
+    "notesTitle": "使用須知",
+    "notes": [
+      "遊戲內有應用程式內購買（魔晶石、超值禮包等）。付款由 Apple 處理。",
+      "召喚帶有隨機性，不保證一定能獲得特定英雄。機率公佈在「召喚機率」頁面。",
+      "同盟、排行榜和資料遷移需要連線網際網路。",
+      "本版本不顯示廣告。"
+    ]
+  }
+}
