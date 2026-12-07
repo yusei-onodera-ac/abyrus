@@ -299,6 +299,8 @@ function layout({ lang, id, title, description, body, footerCopy, blanks, extraH
   const alternates = LANGS.filter((l) => pageExists(id, l))
     .map((l) => `<link rel="alternate" hreflang="${HTML_LANG[l]}" href="${cfg.siteOrigin}/${l}/${id === 'home' ? '' : `${id}/`}">`)
     .join('\n    ');
+  // x-default: the top page's is the language chooser at "/"; any other page's is the same page in English (Japanese for the Japan-only one)
+  const xDefault = id === 'home' ? `${cfg.siteOrigin}/` : `${cfg.siteOrigin}/${pageExists(id, 'en') ? 'en' : 'ja'}/${id}/`;
   const navIds = ['home', 'rates', 'terms', 'privacy', 'commerce', 'support'];
   const nav = navIds.map((n) => `<a href="${n === 'home' ? `/${lang}/` : `/${lang}/${n}/`}"${n === id || (id === 'funds' && n === 'commerce') ? ' aria-current="page"' : ''}>${escapeHtml(t.nav[n])}</a>`).join('');
   const footLinks = [...COMMON_PAGES.slice(0, 3), 'rates', ...COMMON_PAGES.slice(3), ...(pageExists('funds', lang) ? ['funds'] : [])].map((n) => `<a href="/${lang}/${n}/">${escapeHtml(pages[`${lang}/${n}`].meta.title)}</a>`).join('');
@@ -315,7 +317,7 @@ function layout({ lang, id, title, description, body, footerCopy, blanks, extraH
     <meta name="theme-color" content="#0a0b12">${blanks > 0 ? '\n    <meta name="robots" content="noindex,nofollow">' : ''}
     <link rel="canonical" href="${canonical}">
     ${alternates}
-    <link rel="alternate" hreflang="x-default" href="${cfg.siteOrigin}/">
+    <link rel="alternate" hreflang="x-default" href="${xDefault}">
     <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="${escapeHtml(cfg.siteName ?? 'ABYRUS')}">
