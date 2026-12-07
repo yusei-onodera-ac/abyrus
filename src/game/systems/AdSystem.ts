@@ -7,6 +7,10 @@
  * ad after a moment so the flow can be tried; a production build uses the
  * UNAVAILABLE gateway, which never rewards anything.
  */
+/** Version 1 ships without ads: the screens that offer one (放置報酬) do not show the button while this is false. Turn it on only
+ *  together with a real gateway (`AdSystem.setGateway`), the App Privacy answers and the privacy policy. */
+export const ADS_ENABLED = false;
+
 export type AdResult =
   /** The whole ad was watched: the reward is due. */
   | 'watched'
