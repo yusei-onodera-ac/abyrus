@@ -102,7 +102,7 @@ const SHOTS = [
     async run(page, snap) {
       // 戦闘中: 本編の 75 面 (蒼氷の山嶺 第15層) を、編成のまま戦わせる。戦闘は十数秒で終わり、ヒット演出の白い塗りつぶし (setTintFill) が
       // 写ると台無しなので、ゲームの描画の 1 コマごとに調べ、条件が揃ったそのコマで時間を止める (外から様子見すると、低い fps ではすり抜ける)。
-      // 条件: 塗りつぶし中の絵がない / ダメージ数字が 3 つ以上出ている / 敵が 3 体以上立っている / 味方は 5 人とも立っている / 敵のだれかが傷ついている。
+      // 条件: 塗りつぶし中の絵がない / ダメージ数字が 3 つ以上出ていて、どれも 6 桁以下 / 敵が 3 体以上立っている / 味方は 5 人とも立っている / 敵のだれかが傷ついている。
       let found = false;
       for (let attempt = 1; attempt <= 5 && !found; attempt++) {
         await page.evaluate(() => {
@@ -128,7 +128,9 @@ const SHOTS = [
             if (state.frozen || !scene.engine || scene.engine.isOver()) return;
             const views = [...scene.views.values()];
             if (views.some((v) => v.sprite.active && v.sprite.isTinted)) return;
-            const popups = scene.children.list.filter((o) => o.type === 'Text' && o.depth === 1000 && o.visible && o.alpha > 0.7 && /^[0-9,]+$/.test(o.text)).length;
+            const digits = scene.children.list.filter((o) => o.type === 'Text' && o.depth === 1000 && o.visible && /^[0-9,]+$/.test(o.text));
+            // ★6 の全体攻撃の数字は 7 桁〜10 桁にもなって、画面いっぱいに出る (ふつうの攻撃は 3 桁)。それが出ているコマは避ける
+            const popups = digits.some((o) => o.alpha > 0.02 && o.text.length > 7) ? 0 : digits.filter((o) => o.alpha > 0.7).length;
             const standing = (isPlayer) => views.filter((v) => v.unit.isPlayer === isPlayer && v.unit.alive && v.sprite.active && v.sprite.alpha > 0.95).length;
             const hurt = views.some((v) => !v.unit.isPlayer && v.unit.alive && v.unit.hp.lt(v.unit.maxHp));
             if (popups >= 3 && standing(false) >= 3 && standing(true) >= 5 && hurt) {
