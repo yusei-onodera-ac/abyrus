@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: village.* — the same keys as ja/village.ts (copy en/village.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const village: Partial<Part<'village'>> = {
+// Typed against ja/village.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const village: Part<'village'> = {
   // VillageScene.ts
   'village.label.uncharted': '未开拓',
   'village.hud.materialsHint': '素材可通过地下城、关卡和挂机奖励获得',

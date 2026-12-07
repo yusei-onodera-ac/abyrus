@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 한국어 (Korean) messages: settings.* — the same keys as ja/settings.ts (copy en/settings.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const settings: Partial<Part<'settings'>> = {
+// Typed against ja/settings.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const settings: Part<'settings'> = {
   'settings.title': '설정',
   'settings.account': '계정',
   'settings.other': '기타',

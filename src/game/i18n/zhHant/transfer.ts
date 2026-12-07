@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const transfer: Partial<Part<'transfer'>> = {
+export const transfer: Part<'transfer'> = {
   'transfer.settings.section': '資料遷移',
   'transfer.settings.issueLabel': '生成遷移碼',
   'transfer.settings.issueNote': '將當前資料加密後儲存到伺服器。在新裝置上輸入遷移碼和密碼，就能接著玩。',

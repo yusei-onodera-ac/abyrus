@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: shop.* — the same keys as ja/shop.ts (copy en/shop.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const shop: Partial<Part<'shop'>> = {
+// Typed against ja/shop.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const shop: Part<'shop'> = {
   // ShopScene.ts (written by hand: used from tables / getters)
   'shop.title': '商店',
   'shop.premiumPass': '高级通行证',

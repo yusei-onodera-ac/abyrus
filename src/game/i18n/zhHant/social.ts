@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const social: Partial<Part<'social'>> = {
+export const social: Part<'social'> = {
   'social.notice.imageComingSoon': '圖片準備中',
   'social.gift.unclaimedCount': '未領取 {claimable}件',
   'social.gift.nothingToClaim': '無未領取',

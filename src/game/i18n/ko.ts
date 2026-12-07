@@ -1,4 +1,4 @@
-// 한국어 (Korean) messages: the namespace files under ko/ bundled (same shape as en.ts, but not yet complete: Partial).
+// 한국어 (Korean) messages: the namespace files under ko/ bundled (same shape as en.ts: a complete Messages, so a missing key is a compile error).
 import type { Messages } from './types';
 import { alliance } from './ko/alliance';
 import { battle } from './ko/battle';
@@ -17,7 +17,7 @@ import { transfer } from './ko/transfer';
 import { tutorial } from './ko/tutorial';
 import { village } from './ko/village';
 
-export const ko: Partial<Messages> = {
+export const ko: Messages = {
   ...alliance,
   ...battle,
   ...boot,

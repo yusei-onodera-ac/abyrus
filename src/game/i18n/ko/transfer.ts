@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 한국어 (Korean) messages: transfer.* — the same keys as ja/transfer.ts (copy en/transfer.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const transfer: Partial<Part<'transfer'>> = {
+// Typed against ja/transfer.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const transfer: Part<'transfer'> = {
   'transfer.settings.section': '데이터 이전',
   'transfer.settings.issueLabel': '이전 코드 발행',
   'transfer.settings.issueNote': '현재 데이터를 암호화하여 서버에 보관합니다. 새 기기에서 코드와 비밀번호를 입력하면 이어서 플레이할 수 있습니다.',

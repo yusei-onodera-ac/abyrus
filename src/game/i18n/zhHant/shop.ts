@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const shop: Partial<Part<'shop'>> = {
+export const shop: Part<'shop'> = {
   'shop.title': '商店',
   'shop.premiumPass': '高階通行證',
   'shop.gems': '魔晶石',

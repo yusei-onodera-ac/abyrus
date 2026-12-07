@@ -83,6 +83,7 @@ for (const lang of LANGUAGES) {
       `   data ${String(cells.size).padStart(4)}/${enCells.size} rows (${dataMissing.length} gaps, ${pct(cells.size, enCells.size)})${lang.partial ? '   [partial: a gap shows in the fallback language]' : ''}`,
   );
   if (missing.length && !lang.partial) problems.push(`${lang.code}: ${missing.length} key(s) missing, e.g. ${missing.slice(0, 5).join(', ')}`);
+  if (dataMissing.length && !lang.partial) problems.push(`${lang.code}: ${dataMissing.length} data row(s) missing, e.g. ${dataMissing.slice(0, 5).join(', ')}`);
   if (strictLangs.has(lang.code)) {
     if (missing.length) problems.push(`${lang.code} (--strict-lang): ${missing.length} UI key(s) not translated, e.g. ${missing.slice(0, 5).join(', ')}`);
     if (dataMissing.length) problems.push(`${lang.code} (--strict-lang): ${dataMissing.length} data row(s) not translated, e.g. ${dataMissing.slice(0, 5).join(', ')}`);

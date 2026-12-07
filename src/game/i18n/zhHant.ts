@@ -17,7 +17,7 @@ import { transfer } from './zhHant/transfer';
 import { tutorial } from './zhHant/tutorial';
 import { village } from './zhHant/village';
 
-export const zhHant: Partial<Messages> = {
+export const zhHant: Messages = {
   ...alliance,
   ...battle,
   ...boot,

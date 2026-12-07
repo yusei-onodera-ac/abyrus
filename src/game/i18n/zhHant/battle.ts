@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const battle: Partial<Part<'battle'>> = {
+export const battle: Part<'battle'> = {
   'battle.hud.retreat': '撤退',
   'battle.hud.partyEmpty': '編隊為空。\n請前往編隊介面進行編隊。',
   'battle.status.immune': '無敵',

@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: battle.* — the same keys as ja/battle.ts (copy en/battle.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const battle: Partial<Part<'battle'>> = {
+// Typed against ja/battle.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const battle: Part<'battle'> = {
   // BattleScene.ts
   'battle.hud.retreat': '撤退',
   'battle.hud.partyEmpty': '编队为空。\n请前往编队界面进行编队。',

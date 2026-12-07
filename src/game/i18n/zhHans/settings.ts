@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: settings.* — the same keys as ja/settings.ts (copy en/settings.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const settings: Partial<Part<'settings'>> = {
+// Typed against ja/settings.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const settings: Part<'settings'> = {
   // SettingsScene.ts / SettingsSystem.ts (written by hand: used from tables, getters, or built from several branches)
   'settings.title': '设置',
   'settings.account': '账号',

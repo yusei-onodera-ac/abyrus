@@ -108,7 +108,7 @@ export function openTextPrompt(scene: Phaser.Scene, scroll: ModalLock, opts: Tex
 
   const buttonY = top + h - 56;
   modal.container.add(new Button(scene, 360 - 140, buttonY, 230, 68, t('common.cancel'), close, { variant: 'wood', fontSize: '24px' }));
-  modal.container.add(new Button(scene, 360 + 140, buttonY, 230, 68, 'OK', submit, { variant: 'gold', fontSize: '30px' }));
+  modal.container.add(new Button(scene, 360 + 140, buttonY, 230, 68, t('common.ok'), submit, { variant: 'gold', fontSize: '30px' }));
   return { container: modal.container, close };
 }
 

@@ -38,7 +38,7 @@ const fake = (s: string): string => Array.from(s).map((c) => MAP[c] ?? c).join('
   ok(quote("it's") === '"it\'s"' && quote('a\nb') === "'a\\nb'" && quote('a\\b') === "'a\\\\b'" && quote('魔晶石') === "'魔晶石'", 'a string literal is written the way the repo writes them');
   const file = dataFile('x', { t: { 'a.b': { n: '一', m: '二' }, c: { n: '三' } }, empty: {} });
   ok(file.includes("t: {\n    'a.b': { n: '一', m: '二' },\n    c: { n: '三' },\n  },\n  empty: {},") && file.startsWith('// 生成:'), 'a data file: ids that are not identifiers are quoted, an empty table stays, the header says it is generated');
-  ok(uiFile('home', [['home.a', '甲']]).includes("export const home: Partial<Part<'home'>> = {\n  'home.a': '甲',\n};") && uiFile('home', []).includes('= {};'), 'a UI file');
+  ok(uiFile('home', [['home.a', '甲']]).includes("export const home: Part<'home'> = {\n  'home.a': '甲',\n};") && uiFile('home', []).includes('= {};'), 'a UI file');
 }
 
 // ---- the committed tables keep the structure of the Simplified ones

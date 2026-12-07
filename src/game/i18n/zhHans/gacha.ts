@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: gacha.* — the same keys as ja/gacha.ts (copy en/gacha.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const gacha: Partial<Part<'gacha'>> = {
+// Typed against ja/gacha.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const gacha: Part<'gacha'> = {
   // GachaDetailScene.ts / GachaPanels.ts (written by hand)
   'gacha.detail.title': '召唤详情',
   'gacha.detail.periodRange': '活动时间：{start} ~ {end}',

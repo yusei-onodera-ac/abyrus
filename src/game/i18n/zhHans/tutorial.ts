@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: tutorial.* — the same keys as ja/tutorial.ts (copy en/tutorial.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const tutorial: Partial<Part<'tutorial'>> = {
+// Typed against ja/tutorial.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const tutorial: Part<'tutorial'> = {
   // TutorialOverlay.ts
   'tutorial.overlay.tapGlow': '点击发光的地方吧',
   'tutorial.overlay.reallySkip': '真的要跳过吗？',

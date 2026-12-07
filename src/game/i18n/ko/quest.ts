@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 한국어 (Korean) messages: quest.* — the same keys as ja/quest.ts (copy en/quest.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const quest: Partial<Part<'quest'>> = {
+// Typed against ja/quest.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const quest: Part<'quest'> = {
   'quest.weekday.short.sun': '일',
   'quest.weekday.short.mon': '월',
   'quest.weekday.short.tue': '화',

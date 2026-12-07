@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: hero.* — the same keys as ja/hero.ts (copy en/hero.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const hero: Partial<Part<'hero'>> = {
+// Typed against ja/hero.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const hero: Part<'hero'> = {
   // RosterScene.ts
   'hero.roster.title': '英雄编队',
   'hero.stat.powerValue': '战力：{power}',
