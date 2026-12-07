@@ -9,6 +9,15 @@
 //     だから、ここで守るのは「他のプレイヤーと、みんなの共有の状態」。1人が1日に与えられる影響に、上限を置く。
 //   - ボスへのダメージと、切符 (tickets) は、Cloud Functions (Admin SDK = ルールの外) だけが書く。クライアントは書けない。
 //   - 1日の回数は、`members/{自分}/daily/{その日}` の1つのドキュメントで数える。ドキュメントIDが「今日」でなければ書けない。
+//
+// App Store 審査 (ガイドライン 1.2: ユーザーが書く文字の安全策 / 5.1.1(v): アカウント削除) のための節 (docs/MODERATION.md):
+//   - reports/{自動ID}: 通報。サインイン済みなら create だけ (reporterUid は自分、自分は通報できない、項目・長さを検査)。読み・更新・削除は管理者だけ。
+//   - moderation/{uid}: 運営による停止 { banned, chatBannedUntil, note, updatedAt }。本人は自分の分を読める。書くのは管理者だけ。
+//     `isSuspended()` (banned、または chatBannedUntil が未来) の間は、同盟チャットの投稿・同盟の作成・同盟名と説明の変更ができない。
+//   - config/moderation: 禁止語の一覧 { words: { ja, en, ko, zh }, updatedAt }。サインイン済みなら読める。書くのは管理者だけ。
+//   - inquiries / bugReports: お問い合わせ・不具合報告。サインイン済みなら create だけ (項目・長さを検査)。読み・更新・削除は管理者だけ。
+//   - users の delete は、これまでどおりクライアントから禁止。アカウントの削除は、Admin SDK の Cloud Functions (deleteAccount) だけが行う。
+//   - chat の `hidden` (禁止語に当たった発言を隠す印) は、Cloud Functions だけが書く (クライアントの create の項目には無い)。
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -59,6 +68,17 @@ service cloud.firestore {
     }
     function memberMaxFor(level) {
       return level >= 10 ? 30 : (level >= 5 ? 25 : 20);
+    }
+    // 運営による停止 (moderation/{uid})。banned が true、または chatBannedUntil が未来のとき、チャットの投稿・同盟の作成・
+    // 同盟名と説明の変更を断る。文書が無ければ、停止されていない。
+    function moderationPath(u) {
+      return /databases/$(database)/documents/moderation/$(u);
+    }
+    function isSuspended() {
+      let m = moderationPath(uid());
+      return exists(m)
+        && (get(m).data.get('banned', false) == true
+            || (get(m).data.get('chatBannedUntil', null) != null && get(m).data.chatBannedUntil > request.time));
     }
 
     // ====================================================================== 無限モードのランキング（BACKEND_SETUP.md のとおり。変えない）
@@ -243,8 +263,34 @@ service cloud.firestore {
       allow read: if isAdmin() || (resource.data.status == 'sent' && resource.data.recipientType == 'all');
       allow write: if isAdmin();
     }
-    match /inquiries/{docId} { allow read, write: if isAdmin(); }
-    match /bugReports/{docId} { allow read, write: if isAdmin(); }
+    // inquiries / bugReports: ゲームの「お問い合わせ」「不具合報告」(設定 → サポート) が、サインイン済み (匿名でよい) の人から、
+    // create だけで送る。読み・更新 (対応の状況)・削除は管理者だけ。形と長さはここで検査する (スパム対策は、このほか、
+    // ゲーム側の送信間隔の制限)。任意の項目 (category / contact / environment) は、無いか null でもよい。
+    function optString(d, key, min, max) {
+      return !(key in d) || d[key] == null || (d[key] is string && d[key].size() >= min && d[key].size() <= max);
+    }
+    function validInquiry(d, kind) {
+      return d.keys().hasOnly(['kind', 'category', 'body', 'contact', 'lang', 'appVersion', 'environment', 'uid', 'createdAt', 'status'])
+        && d.keys().hasAll(['kind', 'body', 'lang', 'appVersion', 'uid', 'createdAt', 'status'])
+        && d.kind == kind
+        && optString(d, 'category', 1, 40)
+        && d.body is string && d.body.size() >= 1 && d.body.size() <= 1000
+        && optString(d, 'contact', 0, 200)
+        && d.lang in ['ja', 'en', 'ko', 'zh-Hans', 'zh-Hant']
+        && d.appVersion is string && d.appVersion.size() >= 1 && d.appVersion.size() <= 32
+        && optString(d, 'environment', 0, 400)
+        && d.uid == uid()
+        && d.createdAt == request.time
+        && d.status == 'open';
+    }
+    match /inquiries/{docId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (signedIn() && validInquiry(request.resource.data, 'inquiry'));
+    }
+    match /bugReports/{docId} {
+      allow read, update, delete: if isAdmin();
+      allow create: if isAdmin() || (signedIn() && validInquiry(request.resource.data, 'bug'));
+    }
     match /gachaBanners/{docId} { allow read, write: if isAdmin(); }
 
     // Shop pricing: publicly readable (no sign-in) so the GAME client can
@@ -309,14 +355,33 @@ service cloud.firestore {
         && d.message is string && d.message.size() <= 300;
     }
 
-    // config/*: admin-only, except config/premium and config/maintenance, which (like shopProducts)
-    // are publicly readable and schema-checked on write. The docId guards
+    // config/moderation { words: { ja: [], en: [], ko: [], zh: [] }, updatedAt }: 禁止語の一覧。運営が管理画面で編集する。
+    // Cloud Functions (Admin SDK) が読み、ゲームも (送る前の検査のために) サインイン済みなら読める。書くのは管理者だけで、形を検査する
+    // (words は 4 言語まで、それぞれ 5000 語まで。語の中身は、ここでは見ない: 読む側が、文字列でないものを捨てる)。
+    function validModerationConfig(d) {
+      return d.keys().hasOnly(['words', 'updatedAt'])
+        && d.keys().hasAll(['words'])
+        && d.words is map
+        && d.words.keys().hasOnly(['ja', 'en', 'ko', 'zh'])
+        && (!('ja' in d.words) || (d.words.ja is list && d.words.ja.size() <= 5000))
+        && (!('en' in d.words) || (d.words.en is list && d.words.en.size() <= 5000))
+        && (!('ko' in d.words) || (d.words.ko is list && d.words.ko.size() <= 5000))
+        && (!('zh' in d.words) || (d.words.zh is list && d.words.zh.size() <= 5000));
+    }
+
+    // config/*: admin-only, except config/premium, config/maintenance and config/moderation, which (like shopProducts)
+    // are readable by the game and schema-checked on write. The docId guards
     // keep this wildcard block from ever being the one that decides
     // those documents' access (Firestore merges every matching block with
     // OR, so without the guard this block's un-checked isAdmin() write
     // would stand in for the stricter rule below on those documents).
     match /config/{docId} {
-      allow read, write: if docId != 'premium' && docId != 'maintenance' && isAdmin();
+      allow read, write: if docId != 'premium' && docId != 'maintenance' && docId != 'moderation' && isAdmin();
+    }
+    match /config/moderation {
+      allow read: if signedIn();
+      allow create, update: if isAdmin() && validModerationConfig(request.resource.data);
+      allow delete: if isAdmin();
     }
     match /config/maintenance {
       allow read: if true;
@@ -326,6 +391,42 @@ service cloud.firestore {
     match /config/premium {
       allow read: if true;
       allow create, update: if isAdmin() && isValidPremiumConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // ====================================================================== 通報と、運営による停止 (docs/MODERATION.md)
+
+    // reports/{自動ID}: プレイヤーの通報。作るだけ (reporterUid は自分。自分自身は通報できない)。読み・更新・削除は管理者だけ
+    // (Cloud Functions が status を duplicate / flood に変えることがある)。textSnapshot は、通報した時点の文字の写し (200字まで)。
+    function validReport(d) {
+      return d.keys().hasOnly(['reporterUid', 'targetUid', 'kind', 'allianceId', 'messageId', 'textSnapshot', 'reason', 'createdAt', 'status'])
+        && d.keys().hasAll(['reporterUid', 'targetUid', 'kind', 'allianceId', 'messageId', 'textSnapshot', 'reason', 'createdAt', 'status'])
+        && d.reporterUid == uid()
+        && d.targetUid is string && d.targetUid.size() >= 1 && d.targetUid.size() <= 128 && d.targetUid != uid()
+        && d.kind in ['chat', 'playerName', 'allianceName', 'allianceDescription']
+        && (d.allianceId == null || (d.allianceId is string && d.allianceId.size() >= 1 && d.allianceId.size() <= 64))
+        && (d.messageId == null || (d.messageId is string && d.messageId.size() >= 1 && d.messageId.size() <= 64))
+        && d.textSnapshot is string && d.textSnapshot.size() <= 200
+        && d.reason in ['abuse', 'sexual', 'spam', 'hate', 'cheat', 'other']
+        && d.createdAt == request.time
+        && d.status == 'open';
+    }
+    match /reports/{reportId} {
+      allow create: if signedIn() && validReport(request.resource.data);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // moderation/{uid}: { banned, chatBannedUntil, note, updatedAt }。運営 (管理者) だけが書く。本人は、自分の分を読める
+    // (ゲームが「停止されています」と出すため)。項目は、無いこともある (無ければ、banned = false、chatBannedUntil = なし)。
+    function validModeration(d) {
+      return d.keys().hasOnly(['banned', 'chatBannedUntil', 'note', 'updatedAt'])
+        && (!('banned' in d) || d.banned is bool)
+        && (!('chatBannedUntil' in d) || d.chatBannedUntil == null || d.chatBannedUntil is timestamp)
+        && (!('note' in d) || d.note == null || (d.note is string && d.note.size() <= 500));
+    }
+    match /moderation/{modUid} {
+      allow read: if signedIn() && (modUid == uid() || isAdmin());
+      allow create, update: if isAdmin() && validModeration(request.resource.data);
       allow delete: if isAdmin();
     }
 
@@ -436,7 +537,8 @@ service cloud.firestore {
     // allianceNames/{名前を小文字にしたもの}: 名前の重複を防ぐ。同盟長が、同盟の作成・改名・解散と同じバッチで書く。
     match /allianceNames/{nameLower} {
       allow read: if signedIn();
-      allow create: if signedIn()
+      // (運営に停止されている間は、同盟の作成・改名のために、名前を取ることもできない)
+      allow create: if signedIn() && !isSuspended()
         && request.resource.data.keys().hasOnly(['allianceId'])
         && request.resource.data.allianceId is string
         && getAfter(alliancePath(request.resource.data.allianceId)).data.nameLower == nameLower
@@ -461,10 +563,12 @@ service cloud.firestore {
     }
 
     // 同盟長が、設定を変える (名前・紋章・説明・参加方式・条件)、または、同盟長を譲る。
+    // 運営に停止されている間は、名前と説明 (ユーザーが書く文字) だけ、変えられない (紋章・参加方式・条件・同盟長を譲ることは、できる)。
     function isLeaderSettingsUpdate(a) {
       let n = request.resource.data;
       let o = resource.data;
       return isLeader(a)
+        && (!n.diff(o).affectedKeys().hasAny(['name', 'nameLower', 'description']) || !isSuspended())
         && n.diff(o).affectedKeys().hasOnly(['name', 'nameLower', 'emblem', 'description', 'joinPolicy', 'minPlayerLevel', 'leaderName', 'leaderAuth', 'updatedAt'])
         && n.name.size() >= 2 && n.name.size() <= 10 && n.nameLower is string && n.nameLower.size() >= 1 && n.nameLower.size() <= 40
         && n.emblem is int && n.emblem >= 0 && n.emblem < 12
@@ -549,7 +653,7 @@ service cloud.firestore {
     match /alliances/{allianceId} {
       allow read: if signedIn();
 
-      allow create: if signedIn()
+      allow create: if signedIn() && !isSuspended()
         && validNewAlliance(request.resource.data)
         && !exists(alliancePath(allianceId))
         && existsAfter(memberPath(allianceId, uid()))
@@ -817,10 +921,11 @@ service cloud.firestore {
       }
 
       // ---------------------------------------------------------------- チャット
-      // text と help は、メンバーが書く。system (加入・脱退・撃破など) は、Cloud Functions だけが書く。
+      // text と help は、メンバーが書く (運営に停止されている間は、書けない)。system (加入・脱退・撃破など) は、Cloud Functions だけが書く。
+      // hidden (禁止語に当たった発言を隠す印) も、Cloud Functions だけが書く: クライアントの create の項目には無い。
       match /chat/{messageId} {
         allow read: if signedIn() && isMember(allianceId);
-        allow create: if signedIn() && isMember(allianceId)
+        allow create: if signedIn() && isMember(allianceId) && !isSuspended()
           && request.resource.data.keys().hasOnly(['kind', 'senderAuth', 'senderPlayerId', 'senderName', 'text', 'sentAt', 'help'])
           && request.resource.data.kind in ['text', 'help']
           && request.resource.data.senderAuth == uid()
