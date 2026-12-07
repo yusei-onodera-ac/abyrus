@@ -1,6 +1,35 @@
-/** 한국어 (Korean) of the tutorial data tables: the same shape as tutorialEn.ts (`{ <table>: { <id>: { <field>: 'text' } } }`). Empty until translated: a row that is not here shows in English. See docs/I18N.md. */
+/** 한국어 (Korean) of the tutorial data tables: the same shape as tutorialEn.ts (`{ <table>: { <id>: { <field>: 'text' } } }`).
+ *  Luri talks in the friendly 해요체 and calls herself 저 / 루리 and the player 사령관님. Her voice stays Japanese, so only the subtitles are here.
+ *  A button name in 「」 is the name the Korean screens use (출격, 오토, 상세, 편집, 강화, 방치 보상, 미션, 건설, 요격, 의뢰, 목표, 받기, 데이터 이전하기). */
 import type { DataTexts } from '../dataTexts';
 
 export const tutorialKo: DataTexts = {
-  tutorial: {},
+  tutorial: {
+    guide: { name: '루리' },
+    name_entry: { lines: '저기, 사령관님. 먼저 사령관님의 이름을 알려 주세요!\n전에 플레이한 데이터가 있다면 「데이터 이전하기」를 눌러 주세요.' },
+    home_welcome: { lines: '안녕하세요, 사령관님! 루리예요.\n지금부터 이 세계에서 싸우는 법을 제가 알려 드릴게요. 잘 따라와 주세요!' },
+    home_bar: { lines: '위쪽 바가 사령관님의 소지품이에요. 골드, 마정석, 스태미나죠.\n스태미나는 퀘스트에 나가면 줄고, 시간이 지나면 돌아와요.' },
+    home_quest: { lines: '우선 퀘스트부터! 빛나는 버튼을 눌러서 출격해요.' },
+    quest_node: { lines: '첫 스테이지는 여기예요. 동그란 마크를 눌러 보세요.' },
+    quest_go: { lines: '출격하면 스태미나를 써요. 「출격」을 눌러서 싸우러 가요!' },
+    battle_basic: { lines: '전투는 자동으로 진행돼요. 화면 아래에 늘어선 영웅의 게이지가 차면, 그 아이콘을 탭해서 스킬을 발동하세요!\n오른쪽 아래의 「오토」를 누르면, 게이지가 차는 순간 자동으로 써 줘요.' },
+    battle_result: { lines: '해냈어요, 승리! 골드와 경험치, 소재를 받았어요.\n「다음 스테이지」로 이어서 싸울 수도 있고, 홈으로 돌아가도 돼요.' },
+    home_gacha: { lines: '동료를 늘려 봐요! 소환 버튼을 눌러 보세요.' },
+    gacha_info: { lines: '여기서는 마정석을 써서 새로운 동료와 장비를 소환할 수 있어요.\n「상세」를 보면 어떤 영웅이 나오는지, 나올 확률도 전부 알 수 있어요. 첫 소환은 30번째까지 레어가 반드시 나오니까, 사양하지 말고 돌려 보세요!\n다 봤으면 아래의 홈으로 돌아가요.' },
+    home_roster: { lines: '동료가 늘었으면 파티를 짜요. 편성 버튼을 눌러 주세요.' },
+    roster_info: { lines: '앞에 3명, 뒤에 2명. 같은 영웅은 한 명만 넣을 수 있어요.\n「편집」을 누르고, 영웅을 탭해서 늘어놓으세요. 끝나면 홈으로 돌아가요.' },
+    home_enhance: { lines: '영웅을 강하게 하려면 「강화」예요. 아래 바의 여기랍니다.' },
+    enhance_info: { lines: '경험치 소재로 레벨 업, 페이즈 소재나 같은 영웅의 합성으로 한계 돌파. 장비도 여기서 강화할 수 있어요.\n강해진 영웅으로 더 먼 스테이지를 노려 봐요!' },
+    home_end: { lines: '이걸로 기본은 끝이에요. 이제부터는 사령관님 마음대로 모험하세요!\n홈 왼쪽의 「방치 보상」은 게임을 닫아 둔 동안에도 쌓여요. 그 아래의 「미션」을 해내면 보상도 받을 수 있으니까, 잊지 마세요.\n루리는 계속 여기 있을게요.' },
+    village_welcome: { lines: '여기가 사령관님의 마을이에요! 건물을 짓고 키워 나가는 거예요.\n가게가 번 「수익」이 골드가 돼요. 마을이 클수록 방치 보상도 늘어요.' },
+    village_header: { lines: '왼쪽 위는 마을 레벨과 건설 일꾼의 수예요. 건설 일꾼이 비어 있으면 동시에 공사할 수 있어요.\n그 아래의 「수익」은 가게가 1시간에 버는 골드예요.' },
+    village_materials: { lines: '목재·철·석재는 건설에 쓰는 소재예요. 여기에만 표시돼요.\n방치 보상, 요일 던전, 퀘스트로 모이고, 벌목장이나 채석장, 광산을 지으면 직접 늘릴 수도 있어요.' },
+    village_build: { lines: '「건설」을 누르면 지을 건물을 고를 수 있어요.\n골드와 소재가 충분하면 원하는 곳에 놓을 수 있어요. 놓았으면 ✓로 결정! 공사에는 시간이 걸리지만, 마정석으로 서두를 수도 있어요.' },
+    village_buildings: { lines: '건물을 탭하면 강화·이동·철거 버튼이 나와요.\n성을 강화하면 지을 수 있는 수와 건물의 최대 레벨이 늘어요! 우선 성부터 키워요.' },
+    village_raid: { lines: '가끔 짐승이 마을을 습격하러 와요. 울타리와 문을 튼튼히 해 두면 막을 수 있어요.\n습격이 오면 「요격」으로 싸울 수 있어요. 부서져도 소재로 고칠 수 있으니 안심하세요.' },
+    village_quests: { lines: '「의뢰」는 매일 하는 마을 일이에요. 해내면 소재를 받을 수 있어요.' },
+    village_goals: { lines: '「목표」를 달성하면 마정석을 받을 수 있어요.\n마을을 키우는 길잡이로 삼아 주세요.' },
+    village_claim: { lines: '「받기」를 누르면 쌓인 수익 골드를 받을 수 있어요.\n게임을 닫아 둔 동안에도 쌓이니까, 가끔 들러 주세요!' },
+    village_end: { lines: '나머지는 사령관님 마음대로! 길을 깔거나, 나무와 꽃, 분수로 꾸며서 나만의 마을을 만들어 보세요.' },
+  },
 };
