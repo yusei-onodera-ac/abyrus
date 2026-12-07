@@ -98,7 +98,7 @@ export const shop: Part<'shop'> = {
   'shop.toast.paymentUnavailable': 'Payments are unavailable right now',
   'shop.toast.paymentFailed': 'Payment failed',
   // PaymentSystem.ts / systems/StoreKitPayment.ts (the App Store)
-  'shop.toast.purchasePending': 'Waiting for approval. Your purchase will arrive once it is approved',
-  'shop.toast.purchaseLater': 'Payment received. Your items will arrive as soon as it is confirmed',
+  'shop.toast.purchasePending': 'Awaiting approval. Items arrive once approved',
+  'shop.toast.purchaseLater': 'Payment received. Items arrive once confirmed',
   'shop.recovered.title': 'Purchase Delivered',
 };

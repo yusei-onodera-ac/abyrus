@@ -28,10 +28,10 @@ export const shop: Part<'shop'> = {
   'shop.limit.perWeek': '每周限购{count}次',
   'shop.limit.perMonth': '每月限购{count}次',
   // PremiumPanels.ts
-  'shop.premium.priceTax': '¥{yen}（含税）',
-  'shop.premium.priceTaxTest': '¥{yen}（含税）　测试支付，不会扣费',
-  'shop.premium.confirmMessage': '{name}\n¥{yen}（含税）',
-  'shop.premium.confirmMessageTest': '{name}\n¥{yen}（含税）\n※测试支付，实际不会扣费。',
+  'shop.premium.priceTax': '{price}（含税）',
+  'shop.premium.priceTaxTest': '{price}（含税）　测试支付，不会扣费',
+  'shop.premium.confirmMessage': '{name}\n{price}（含税）',
+  'shop.premium.confirmMessageTest': '{name}\n{price}（含税）\n※测试支付，实际不会扣费。',
   // ShopScene.ts
   'shop.staminaNow': '体力 {stamina} / {stamina2}',
   'shop.held.phaseMaterials': '持有 {phaseMaterials}个',
@@ -40,7 +40,7 @@ export const shop: Part<'shop'> = {
   'shop.tab.gems': '魔晶石商店',
   'shop.tab.items': '道具商店',
   'shop.section.premiumActive': '已开通（剩余{daysLeft}天）',
-  'shop.section.premiumMonthly': '月费 {yen}',
+  'shop.section.premiumMonthly': '月费 {price}',
   'shop.section.packs': '超值礼包',
   'shop.section.packsNote': '可用日元或魔晶石购买',
   'shop.section.gemsNote': '价格均含税',
@@ -70,7 +70,7 @@ export const shop: Part<'shop'> = {
   // PremiumPanels.ts
   'shop.premium.active': '已开通',
   'shop.premium.inactive': '未开通',
-  'shop.premium.monthly': '月费 ¥{yen}（{durationDays}天）',
+  'shop.premium.monthly': '月费 {price}（{durationDays}天）',
   'shop.premium.daysLeftUntil': '剩余{daysLeft}天（至{month}/{day}）',
   'shop.premium.joinToUnlock': '开通后，下列特权全部可用',
   'shop.premium.benefit.gemsTitle': '每天获得魔晶石 {dailyGems}个',
@@ -98,4 +98,8 @@ export const shop: Part<'shop'> = {
   'shop.premium.packClaimed': '已领取开通特权礼包',
   'shop.toast.paymentUnavailable': '当前无法使用支付功能',
   'shop.toast.paymentFailed': '支付失败',
+  // PaymentSystem.ts / systems/StoreKitPayment.ts (the App Store)
+  'shop.toast.purchasePending': '购买正在等待批准，批准后将发放商品',
+  'shop.toast.purchaseLater': '购买手续已完成，确认后将发放商品',
+  'shop.recovered.title': '购买的商品已送达',
 };
