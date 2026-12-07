@@ -72,14 +72,14 @@ export const GENERATED = '// 生成: 直接編集しない。直すときは too
 /** zhHant/<ns>.ts: the keys of one namespace (`entries` = [key, text] in the order to write). */
 export function uiFile(ns, entries) {
   const body = entries.map(([k, v]) => `  ${quote(k)}: ${quote(v)},\n`).join('');
-  return `${GENERATED}import type { Part } from '../types';\n\nexport const ${ns}: Partial<Part<'${ns}'>> = {${entries.length ? `\n${body}` : ''}};\n`;
+  return `${GENERATED}import type { Part } from '../types';\n\nexport const ${ns}: Part<'${ns}'> = {${entries.length ? `\n${body}` : ''}};\n`;
 }
 
 /** zhHant.ts: the namespace files bundled. */
 export function uiBundle(namespaces) {
   const imports = namespaces.map((ns) => `import { ${ns} } from './zhHant/${ns}';`).join('\n');
   const spreads = namespaces.map((ns) => `  ...${ns},`).join('\n');
-  return `${GENERATED}import type { Messages } from './types';\n${imports}\n\nexport const zhHant: Partial<Messages> = {\n${spreads}\n};\n`;
+  return `${GENERATED}import type { Messages } from './types';\n${imports}\n\nexport const zhHant: Messages = {\n${spreads}\n};\n`;
 }
 
 /** data/<name>ZhHant.ts: `data` = { table: { id: { field: text } } }. */

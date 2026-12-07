@@ -1,4 +1,4 @@
-// 简体中文 (Simplified Chinese) messages: the namespace files under zhHans/ bundled (same shape as en.ts, but not yet complete: Partial).
+// 简体中文 (Simplified Chinese) messages: the namespace files under zhHans/ bundled (same shape as en.ts: a complete Messages, so a missing key is a compile error).
 import type { Messages } from './types';
 import { alliance } from './zhHans/alliance';
 import { battle } from './zhHans/battle';
@@ -17,7 +17,7 @@ import { transfer } from './zhHans/transfer';
 import { tutorial } from './zhHans/tutorial';
 import { village } from './zhHans/village';
 
-export const zhHans: Partial<Messages> = {
+export const zhHans: Messages = {
   ...alliance,
   ...battle,
   ...boot,

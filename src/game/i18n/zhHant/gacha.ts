@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const gacha: Partial<Part<'gacha'>> = {
+export const gacha: Part<'gacha'> = {
   'gacha.detail.title': '召喚詳情',
   'gacha.detail.periodRange': '活動時間：{start} ~ {end}',
   'gacha.detail.periodEnd': '活動時間：截至{end}',

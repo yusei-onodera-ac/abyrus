@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const settings: Partial<Part<'settings'>> = {
+export const settings: Part<'settings'> = {
   'settings.title': '設定',
   'settings.account': '帳號',
   'settings.other': '其他',

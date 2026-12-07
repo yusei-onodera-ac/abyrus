@@ -24,11 +24,11 @@ export interface LanguageInfo {
 export const LANGUAGES = [
   { code: 'ja', name: '日本語', locale: 'ja-JP', fallback: [], match: ['ja'] },
   { code: 'en', name: 'English', locale: 'en-US', fallback: ['ja'], match: ['en'] },
-  // The three below are being translated (their tables are partial): a gap shows in English, then in Japanese.
-  { code: 'ko', name: '한국어', locale: 'ko-KR', fallback: ['en'], match: ['ko'], partial: true, ownWrap: true },
+  // Korean and the two Chinese are complete (a language still being written gets `partial: true`: docs/I18N.md, "Adding a language").
+  { code: 'ko', name: '한국어', locale: 'ko-KR', fallback: ['en'], match: ['ko'], ownWrap: true },
   // (the names are written in each language's own script: 简体 = Simplified, 繁體 = Traditional)
-  { code: 'zh-Hans', name: '简体中文', locale: 'zh-Hans-CN', fallback: ['en'], match: ['zh', 'zh-hans', 'zh-cn', 'zh-sg'], partial: true, ownWrap: true },
-  { code: 'zh-Hant', name: '繁體中文', locale: 'zh-Hant-TW', fallback: ['en'], match: ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'], partial: true, ownWrap: true },
+  { code: 'zh-Hans', name: '简体中文', locale: 'zh-Hans-CN', fallback: ['en'], match: ['zh', 'zh-hans', 'zh-cn', 'zh-sg'], ownWrap: true },
+  { code: 'zh-Hant', name: '繁體中文', locale: 'zh-Hant-TW', fallback: ['en'], match: ['zh-hant', 'zh-tw', 'zh-hk', 'zh-mo'], ownWrap: true },
 ] as const satisfies readonly LanguageInfo[];
 
 export type Language = (typeof LANGUAGES)[number]['code'];

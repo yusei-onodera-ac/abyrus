@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 简体中文 (Simplified Chinese) messages: sys.* — the same keys as ja/sys.ts (copy en/sys.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const sys: Partial<Part<'sys'>> = {
+// Typed against ja/sys.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const sys: Part<'sys'> = {
   // Dialogs.ts
   'sys.dialog.deckName': '队伍名称',
   'sys.dialog.typeHere': '在此输入',

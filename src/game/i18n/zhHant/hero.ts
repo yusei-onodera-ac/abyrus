@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const hero: Partial<Part<'hero'>> = {
+export const hero: Part<'hero'> = {
   'hero.roster.title': '英雄編隊',
   'hero.stat.powerValue': '戰力：{power}',
   'hero.roster.done': '完成',

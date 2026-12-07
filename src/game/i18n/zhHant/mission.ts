@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const mission: Partial<Part<'mission'>> = {
+export const mission: Part<'mission'> = {
   'mission.completedCount': '達成 {met} / {count}',
   'mission.claimAll': '一鍵領取',
   'mission.readyCount': '{ready}個',

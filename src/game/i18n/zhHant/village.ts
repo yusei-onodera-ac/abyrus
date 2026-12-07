@@ -1,7 +1,7 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { Part } from '../types';
 
-export const village: Partial<Part<'village'>> = {
+export const village: Part<'village'> = {
   'village.label.uncharted': '未開拓',
   'village.hud.materialsHint': '素材可通過地下城、關卡和掛機獎勵獲得',
   'village.hud.levelBuilders': '村莊Lv{castleLevel}　建造員 {busyBuilders}/{builderCount}',

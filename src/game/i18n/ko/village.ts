@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 한국어 (Korean) messages: village.* — the same keys as ja/village.ts (copy en/village.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const village: Partial<Part<'village'>> = {
+// Typed against ja/village.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const village: Part<'village'> = {
   'village.label.uncharted': '미개척',
   'village.hud.materialsHint': '소재는 던전·스테이지·방치 보상으로 얻을 수 있습니다',
   'village.hud.levelBuilders': '마을 Lv{castleLevel}  건설 일꾼 {busyBuilders}/{builderCount}',

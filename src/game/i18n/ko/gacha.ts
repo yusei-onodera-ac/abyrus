@@ -1,8 +1,8 @@
 import type { Part } from '../types';
 
 // 한국어 (Korean) messages: gacha.* — the same keys as ja/gacha.ts (copy en/gacha.ts and translate; keep every {placeholder}).
-// Typed Partial: a typo or an extra key is a compile error, a key not written yet shows in English. See docs/I18N.md.
-export const gacha: Partial<Part<'gacha'>> = {
+// Typed against ja/gacha.ts: a missing or extra key is a compile error. See docs/I18N.md.
+export const gacha: Part<'gacha'> = {
   'gacha.detail.title': '소환 상세',
   'gacha.detail.periodRange': '진행 기간: {start} ~ {end}',
   'gacha.detail.periodEnd': '진행 기간: {end}까지',
