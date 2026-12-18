@@ -97,7 +97,7 @@ The first version of ABYRUS. Play Idle Rewards, Summon and raise heroes, Quest, 
 ## copyright
 
 ```text
-2026 【運営者名】
+2026 小野寺 優正
 ```
 
 ## iap/pack-starter/name

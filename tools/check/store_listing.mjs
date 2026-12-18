@@ -116,9 +116,9 @@ const PRICE_IN_TEXT = /[¥￥$€£₩]|\d\s?(?:円|JPY|USD|KRW|원|元|NT\$|HK\
 const TERMS = {
   ja: { forbid: [], require: [/召喚/, /放置報酬/] },
   'en-US': { forbid: [/gacha/i, /ガチャ/], require: [/\bSummon/, /Idle Rewards/] },
-  ko: { forbid: [/가챠/, /뽑기/, /gacha/i, /ガチャ/], require: [/소환/, /방치 보상/] },
-  'zh-Hans': { forbid: [/抽卡/, /扭蛋/, /gacha/i, /ガチャ/], require: [/召唤/, /挂机奖励/] },
-  'zh-Hant': { forbid: [/抽卡/, /扭蛋/, /轉蛋/, /gacha/i, /ガチャ/], require: [/召喚/, /掛機獎勵/] },
+  ko: { forbid: [/가챠/, /뽑기/, /gacha/i, /ガチャ/], keywordOk: [/가챠/], require: [/소환/, /방치 보상/] },
+  'zh-Hans': { forbid: [/抽卡/, /扭蛋/, /gacha/i, /ガチャ/], keywordOk: [/抽卡/], require: [/召唤/, /挂机奖励/] },
+  'zh-Hant': { forbid: [/抽卡/, /扭蛋/, /轉蛋/, /gacha/i, /ガチャ/], keywordOk: [/抽卡/], require: [/召喚/, /掛機獎勵/] },
 };
 /** Opening lines of the description: the random-item disclosure and how to check the rates (UK ad rules, Korea, Taiwan: docs/STORE_COMPLIANCE.md C1/A1/B1). Each regex is the marker for that language. */
 const DISCLOSURE_HEAD_CHARS = 200;
@@ -173,7 +173,8 @@ function checkLocale(locale) {
     if (key === 'keywords_long') limit = `${n.chars}/${spec.maxChars} 字 (${n.bytes} bytes。公式は bytes なので、ASC が字数で数えると分かるまで使わない)`;
     if (key === 'keywords' || key === 'keywords_long') {
       checkKeywords(key, text, fields, add);
-      for (const re of terms.forbid) if (re.test(text)) add('ERROR', key, `使わない語 ${re} が入っている (docs/I18N.md 5 章)`);
+      // 検索のための語 (ガチャ / 가챠 / 抽卡) は、キーワード欄にだけ入れてよい (ユーザーが 2026-12-18 に決めた)。説明文・名前には入れない
+      for (const re of terms.forbid) if (!(terms.keywordOk || []).some((ok) => ok.source === re.source) && re.test(text)) add('ERROR', key, `使わない語 ${re} が入っている (docs/I18N.md 5 章)`);
     }
     if (spec.url) checkUrl(locale, key, text, add);
     rows.push([key, limit || `${n.chars} 字`]);
@@ -319,7 +320,7 @@ function checkReviewNotes() {
   rows.push(['notes', `${n.bytes}/${REVIEW_NOTES_MAX_BYTES} bytes (${n.chars} 字)`]);
   if (n.bytes > REVIEW_NOTES_MAX_BYTES) problems.push(['ERROR', file, 'notes', `${n.bytes} bytes で、公式の上限 ${REVIEW_NOTES_MAX_BYTES} bytes を超えている`]);
   if (ANY_JAPANESE.test(text.replace(/[★×–—·]/g, ''))) problems.push(['ERROR', file, 'notes', '英語で書く欄に日本語が入っている']);
-  if (/\{SITE_ORIGIN\}|\[TODO|【/.test(text)) problems.push(['WARN', file, 'notes', '未記入の印 ({SITE_ORIGIN} / [TODO) が残っている']);
+  if (/\{SITE_ORIGIN\}|\[TODO|【/.test(text)) problems.push(['WARN', file, 'notes', '未記入の印 ({SITE_ORIGIN} / [TODO) が残っている (実装済みの機能から、1 つずつ外す)']);
   if (/gacha/i.test(text)) problems.push(['ERROR', file, 'notes', '"gacha" は使わない (Summon)']);
   return { problems, rows };
 }
