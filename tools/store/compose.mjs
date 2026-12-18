@@ -39,7 +39,8 @@ const EXPECTED_FONTS = {
   en: ['Arial', 'Arial Black'],
   ko: ['Arial', 'Arial Black', 'Malgun Gothic'],
   'zh-Hans': ['Arial', 'Arial Black', 'Microsoft YaHei'],
-  'zh-Hant': ['Arial', 'Arial Black', 'Microsoft JhengHei'],
+  // Chrome は、微軟正黑體 (Microsoft JhengHei の繁體字の名前) という名で答える
+  'zh-Hant': ['Arial', 'Arial Black', 'Microsoft JhengHei', '微軟正黑體'],
 };
 const HTML_LANG = { ja: 'ja', en: 'en', ko: 'ko', 'zh-Hans': 'zh-Hans', 'zh-Hant': 'zh-Hant' };
 
@@ -333,7 +334,6 @@ async function main() {
   try {
     const page = await browser.newPage();
     for (const lang of langs) {
-      const bigOnes = [];
       for (const size of sizes) {
         const dir = path.join(shotsDir, lang, size.name);
         mkdirSync(dir, { recursive: true });
@@ -357,11 +357,20 @@ async function main() {
           if (got.width !== size.w || got.height !== size.h || got.colorType !== 2 || got.bitDepth !== 8) throw new Error(`出力の形が想定と違います: ${JSON.stringify(got)}`);
           writeFileSync(path.join(dir, `${id}.png`), out);
           count++;
-          if (size.id === 'large') bigOnes.push(out);
           console.log(`[${lang}] ${size.name}/${id}.png  文字 ${fs}px  フォント ${fonts}  ${(out.length / 1024).toFixed(0)} KB`);
         }
       }
-      if (bigOnes.length === shots.length && bigOnes.length > 1) {
+      // 一覧は、大きいサイズの全画面が出そろっているとき作る (一部だけ作り直したときも、ディスクの絵から作り直す)
+      const large = SIZES[0];
+      const bigOnes = [];
+      for (const id of cap.shots) {
+        try {
+          bigOnes.push(readFileSync(path.join(shotsDir, lang, large.name, `${id}.png`)));
+        } catch {
+          break;
+        }
+      }
+      if (sizes.includes(large) && bigOnes.length === cap.shots.length) {
         const c = contactHtml(bigOnes);
         await page.setViewport({ width: c.width, height: c.height, deviceScaleFactor: 1 });
         await page.setContent(c.html, { waitUntil: 'load' });
