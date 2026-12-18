@@ -9,7 +9,8 @@
     "serve": "npm run build && firebase emulators:start --only functions,firestore",
     "deploy": "firebase deploy --only functions",
     "test": "tsc -p tsconfig.test.json && node --test .test-out/test/moderationFilter.test.js",
-    "test:emulator": "tsc -p tsconfig.test.json && firebase emulators:exec --only firestore,auth --project demo-abyrus-moderation \"node --test .test-out/test/deleteAccount.emulator.test.js .test-out/test/moderation.emulator.test.js\""
+    "test:emulator": "tsc -p tsconfig.test.json && firebase emulators:exec --only firestore,auth --project demo-abyrus-moderation \"node --test .test-out/test/deleteAccount.emulator.test.js .test-out/test/moderation.emulator.test.js .test-out/test/rules.emulator.test.js\"",
+    "test:emulator:alt": "tsc -p tsconfig.test.json && cd .. && firebase emulators:exec --config firebase.alt-ports.json --only firestore,auth --project demo-abyrus-moderation \"node --test functions/.test-out/test/deleteAccount.emulator.test.js functions/.test-out/test/moderation.emulator.test.js functions/.test-out/test/rules.emulator.test.js\""
   },
   "dependencies": {
     "firebase-admin": "^13.0.0",

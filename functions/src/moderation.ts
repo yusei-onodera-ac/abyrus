@@ -148,7 +148,8 @@ export async function moderateAlliance(db: Firestore, matcher: Matcher, alliance
       await ref.update(patch);
     } catch (err) {
       if ((err as { code?: number | string } | null)?.code !== 5) throw err;
-      return result;
+      // 同盟が、もう無い (書けていない)。変えたと答えないよう、何も変えなかった結果を返す。
+      return { leaderName: null, description: false, name: null };
     }
   }
   const nameHit = matcher.find(str(data.name));
