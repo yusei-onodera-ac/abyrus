@@ -46,10 +46,10 @@ node site/tools/zh-hant.mjs --check  # 簡体字を直したのに、繁體字�
 
 | キー | 何を入れるか | 使われる所 | 今の値 |
 |---|---|---|---|
-| `siteOrigin` | サイトの URL (`https://…`、最後に `/` を付けない) | canonical・hreflang・sitemap・OGP の URL の全部 | `https://abyrus.com` (**仮。綴りは未確認**。ユーザーが書いたのは `aryrus.com`。`abyrus.com` の打ち間違いかもしれない) |
-| `operator.name` | 運営者名 (個人なら個人の名前、法人なら社名) | 規約・プライバシー・特商法・フッター | 【運営者名】 |
-| `operator.representative` | 運営統括責任者 / 個人情報の取扱いの責任者 | 特商法・プライバシー | 【責任者名】 |
-| `operator.country` | 運営者が事業をしている国 (言語ごとに書く。例 `{"ja": "日本", "en": "Japan", "ko": "일본", "zh-hans": "日本", "zh-hant": "日本"}`) | プライバシー「国外への移転」 | 【運営者の所在国】 |
+| `siteOrigin` | サイトの URL (`https://…`、最後に `/` を付けない) | canonical・hreflang・sitemap・OGP の URL の全部 | `https://abyrus.com` (**2026-12-18 にユーザーが確定**) |
+| `operator.name` | 運営者名 (個人なら個人の名前、法人なら社名) | 規約・プライバシー・特商法・フッター | 入力済み (個人の運営者。個人情報ではない、とユーザーが明言) |
+| `operator.representative` | 運営統括責任者 / 個人情報の取扱いの責任者 | 特商法・プライバシー | 入力済み (運営者と同じ。個人運営の想定。違うなら直す) |
+| `operator.country` | 運営者が事業をしている国 (言語ごとに書く。例 `{"ja": "日本", "en": "Japan", "ko": "일본", "zh-hans": "日本", "zh-hant": "日本"}`) | プライバシー「国外への移転」 | 入力済み (日本。想定。違うなら直す) |
 | `operator.address` `operator.addressDisclosure` | 所在地。`disclose` = 載せる / `on-request` = 「請求があれば、遅滞なく開示する」と書く (そのとき、住所の値は使わない) | 特商法・規約・プライバシー | 【所在地】、`disclose` |
 | `operator.phone` `operator.phoneDisclosure` | 電話番号。同じく `disclose` / `on-request` | 特商法 | 【電話番号】、`disclose` |
 | `contact.email` | お問い合わせ・通報・削除依頼を受けるメールアドレス | 全部のページ | 【お問い合わせメールアドレス】 |
@@ -61,7 +61,7 @@ node site/tools/zh-hant.mjs --check  # 簡体字を直したのに、繁體字�
 | `store.appStoreUrl` | App Store の URL。空のあいだは、トップに「近日公開」を出す | トップ | 空 |
 | `screenshots` | スクリーンショットのファイル名 (`site/assets/` に置く。1 枚 300KB 以下)。空のあいだは「準備中」の枠 | トップ | 空 |
 
-空欄は **11 個** (`operator` の名前・責任者・所在国・所在地・電話番号、`contact` の 2 つ、`dates` の 2 つ、`legal.jurisdiction`、`infra.dataRegion`)。ほかに、日本語の `site/content/ja/funds.md` (資金決済法) に、本文の中の空欄があります (第 8 節 (2))。
+空欄は **8 個** (`operator` の所在地・電話番号、`contact` の 2 つ、`dates` の 2 つ、`legal.jurisdiction`、`infra.dataRegion`。2026-12-18 に、名前・責任者・所在国・ドメインを入れた)。ほかに、日本語の `site/content/ja/funds.md` (資金決済法) に、本文の中の空欄があります (第 8 節 (2))。
 `site/content/news.json` は、トップの「お知らせ」の一覧です (いまは空)。
 
 ## 4. 公開する URL (`siteOrigin` + パス)
@@ -191,4 +191,4 @@ Cloudflare Pages は、ドメインを Cloudflare に移してもよいなら、
 - 法的な正しさ (第 8 節)。各国の法律・Apple の規定の細かい条件は、`STORE_COMPLIANCE.md` の調査 (二次情報を含む) を出ていない。
 - 日本語以外の文面の、母語話者による確認 (韓国語・中国語・英語。繁體字は機械変換)。
 - Firestore の保管地域 (`infra.dataRegion`)、Functions が動くか (`cleanup`)、Apple の欄が言語ごとに別の URL を持てるか。
-- ドメインの綴り (`abyrus.com` か `aryrus.com` か)。
+- ドメインの綴りは、2026-12-18 に `abyrus.com` で確定。DNS・Hosting の設定は、まだ。
