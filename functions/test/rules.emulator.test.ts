@@ -326,6 +326,37 @@ describe('運営による停止', { skip }, () => {
     await allowed(commit(member, [{ path: `alliances/${allianceId}/chat/${msg}`, set: { help: { what: 'raid', open: true, helpers: [{ name: 'Mem' }] } }, mask: ['help'] }]), '返事');
   });
 
+  test('管理者は、発言の hidden だけを書ける (隠す・戻す)。本文など、ほかの項目は、管理者でも書けない。メンバーは hidden を書けない', async () => {
+    const { allianceId, leader, member } = await seed();
+    const admin = unique('admin');
+    const outsider = unique('out');
+    await makeAdmin(admin);
+    const msg = unique('m');
+    const path = `alliances/${allianceId}/chat/${msg}`;
+    await db.doc(path).set({ kind: 'text', senderAuth: member, senderPlayerId: await playerIdOf(member), senderName: 'Taro', text: 'ひどいことば', sentAt: Timestamp.now() });
+    const write = (uid: string, set: Fields, mask: string[]): ReturnType<typeof commit> => commit(uid, [{ path, set, mask }]);
+    // 管理者
+    await allowed(write(admin, { hidden: true }, ['hidden']), '管理者が隠す');
+    assert.equal((await db.doc(path).get()).get('hidden'), true);
+    await allowed(write(admin, { hidden: false }, ['hidden']), '管理者が戻す');
+    await allowed(write(admin, { hidden: true }, ['hidden']), '管理者がもう一度隠す');
+    await denied(write(admin, { hidden: 'yes' }, ['hidden']), '真偽値でない');
+    await denied(write(admin, { hidden: null }, ['hidden']), 'null');
+    await denied(write(admin, { text: '書き換え' }, ['text']), '管理者でも、本文は書けない');
+    await denied(write(admin, { hidden: true, text: '書き換え' }, ['hidden', 'text']), 'hidden と本文を一緒に');
+    await denied(write(admin, { hidden: true, hiddenReason: 'admin' }, ['hidden', 'hiddenReason']), 'hiddenReason は、管理者は書けない (サーバーだけ)');
+    await denied(write(admin, { senderName: 'X' }, ['senderName']), '送り主の名前');
+    await denied(commit(admin, [{ path, delete: true }]), '管理者でも、消せない');
+    assert.equal((await db.doc(path).get()).get('text'), 'ひどいことば');
+    // メンバー (本人・同盟長・ほかのメンバー・部外者) は、hidden を書けない
+    await denied(write(member, { hidden: false }, ['hidden']), '送った本人が、hidden を外す');
+    await denied(write(leader, { hidden: true }, ['hidden']), '同盟長が hidden を書く');
+    await denied(write(outsider, { hidden: true }, ['hidden']), '部外者が hidden を書く');
+    await denied(write(member, { hidden: true }, ['hidden']), '送った本人が、hidden を書く');
+    // hidden を、create の時点で付けることも、できない (これまでどおり)
+    await denied(say(allianceId, member, { hidden: true }), 'create に hidden');
+  });
+
   test('同盟の名前・説明は、停止中は変えられない (紋章は変えられる)。停止されていなければ、変えられる', async () => {
     const { allianceId, leader } = await seed();
     const path = `alliances/${allianceId}`;

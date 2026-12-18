@@ -17,7 +17,7 @@
 //   - config/moderation: 禁止語の一覧 { words: { ja, en, ko, zh }, updatedAt }。サインイン済みなら読める。書くのは管理者だけ。
 //   - inquiries / bugReports: お問い合わせ・不具合報告。サインイン済みなら create だけ (項目・長さを検査)。読み・更新・削除は管理者だけ。
 //   - users の delete は、これまでどおりクライアントから禁止。アカウントの削除は、Admin SDK の Cloud Functions (deleteAccount) だけが行う。
-//   - chat の `hidden` (禁止語に当たった発言を隠す印) は、Cloud Functions だけが書く (クライアントの create の項目には無い)。
+//   - chat の `hidden` (発言を隠す印) は、Cloud Functions (禁止語のトリガー) と管理者 (管理画面。hidden だけ) が書く。メンバーは書けない (クライアントの create の項目には無い)。
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -922,7 +922,7 @@ service cloud.firestore {
 
       // ---------------------------------------------------------------- チャット
       // text と help は、メンバーが書く (運営に停止されている間は、書けない)。system (加入・脱退・撃破など) は、Cloud Functions だけが書く。
-      // hidden (禁止語に当たった発言を隠す印) も、Cloud Functions だけが書く: クライアントの create の項目には無い。
+      // hidden (発言を隠す印) は、Cloud Functions と管理者だけが書く: クライアントの create の項目には無い。
       match /chat/{messageId} {
         allow read: if signedIn() && isMember(allianceId);
         allow create: if signedIn() && isMember(allianceId) && !isSuspended()
@@ -945,6 +945,12 @@ service cloud.firestore {
           && request.resource.data.help.what == resource.data.help.what
           && request.resource.data.help.helpers.size() == resource.data.help.helpers.size() + 1
           && request.resource.data.help.helpers.size() <= 30;
+        // 運営 (管理者) が、発言を隠す・隠すのを戻す: `hidden` だけを、真偽値で書ける (管理画面が { hidden: true } を書く)。
+        // 本文などの、ほかの項目は、管理者でも書けない。メンバー (クライアント) は hidden を書けない (上の、救援への返事は help だけ)。
+        // hiddenReason / hiddenAt は、Cloud Functions (禁止語のトリガー) だけが書く。管理画面は書かないので、ここには入れない。
+        allow update: if isAdmin()
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hidden'])
+          && request.resource.data.hidden is bool;
         allow delete: if false;
       }
     }
