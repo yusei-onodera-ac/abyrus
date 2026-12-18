@@ -42,3 +42,6 @@ tools/i18n/.out/
 
 # Proofreaders' export (tools/i18n/export.mjs): regenerated on demand
 tools/i18n/out/
+
+# Official site (site/build.mjs): the build output is not kept in git
+site/dist/

@@ -1,0 +1,61 @@
+{
+  "langName": "English",
+  "skip": "Skip to main content",
+  "language": "Language",
+  "menu": "Menu",
+  "legalMenu": "Terms and notices",
+  "nav": {
+    "home": "Home",
+    "terms": "Terms of Service",
+    "privacy": "Privacy",
+    "commerce": "Purchases",
+    "support": "Support",
+    "rates": "Summon Rates"
+  },
+  "onRequest": {
+    "address": "We will disclose this without delay on request. Please contact us at {{contact.email}}.",
+    "phone": "We will disclose this without delay on request. Please contact us at {{contact.email}}."
+  },
+  "page": {
+    "enacted": "Effective date",
+    "updated": "Last updated"
+  },
+  "footer": {
+    "copyright": "© {{operator.name}}"
+  },
+  "home": {
+    "title": "An idle summon RPG",
+    "description": "ABYRUS is an idle RPG where you summon heroes, train them, and take on stages and alliance bosses. This is the official site of the iOS app.",
+    "eyebrow": "Idle x Summon RPG",
+    "tagline": "Become a child of Zero and gather the heroes",
+    "lead": "The Infinite Abacus has run wild, and the power of life has turned into numbers. Summon heroes, train them, and chase the thrill of damage that keeps climbing digit by digit.",
+    "storeApple": "App Store",
+    "storeLive": "Download",
+    "storeSoon": "Coming soon",
+    "platform": "Requires iOS {{service.minIos}} or later",
+    "randomNote": "Includes random-item purchases (summons).",
+    "ratesLink": "See the summon rates",
+    "heroAlt": "ABYRUS key art",
+    "featuresTitle": "Features",
+    "features": [
+      { "img": "adventure", "title": "Stage adventure", "text": "Push through stages to collect gold and materials. Battles run on their own, and you can tap to fire a special move." },
+      { "img": "summon", "title": "Summon heroes", "text": "Spend Gems to summon and collect heroes. The summon rates are published both in the app and on this site." },
+      { "img": "party", "title": "Party and training", "text": "Build a party from front and back rows, and grow your heroes with levels, phases, skills and gear." },
+      { "img": "alliance", "title": "Alliances", "text": "Join an alliance, help your allies, and take on alliance missions and bosses together." },
+      { "img": "infinite", "title": "Infinite Mode", "text": "See how far you can go, and compete on the ranking." },
+      { "img": "village", "title": "Village building", "text": "Build and grow your village. It earns gold for you." }
+    ],
+    "shotsTitle": "Screenshots",
+    "shotAlt": "Screenshot",
+    "shotsSoon": "Coming soon",
+    "newsTitle": "News",
+    "newsEmpty": "No news yet.",
+    "notesTitle": "Good to know",
+    "notes": [
+      "The game has in-app purchases (Gems, value packs and more). Purchases are processed by Apple.",
+      "Summons are random. You are not guaranteed to get a particular hero. The rates are published on the Summon Rates page.",
+      "Alliances, the ranking and data transfer need an internet connection.",
+      "This version shows no ads."
+    ]
+  }
+}
