@@ -1,8 +1,8 @@
 // 生成: 直接編集しない。直すときは tools/i18n/zh-hant-overrides.json に書く (tools/i18n/zh-hant.mjs が、簡体字の表 (zhHans) から作る)。
 import type { DataTexts } from '../dataTexts';
 import { allianceZhHant } from './allianceZhHant';
-import { heroesZhHant } from './heroesZhHant';
 import { heroLinesZhHant } from './heroLinesZhHant';
+import { heroesZhHant } from './heroesZhHant';
 import { itemsZhHant } from './itemsZhHant';
 import { missionsZhHant } from './missionsZhHant';
 import { scheduleZhHant } from './scheduleZhHant';
@@ -15,8 +15,8 @@ import { worldZhHant } from './worldZhHant';
 
 export const zhHantData: DataTexts = {
   ...allianceZhHant,
-  ...heroesZhHant,
   ...heroLinesZhHant,
+  ...heroesZhHant,
   ...itemsZhHant,
   ...missionsZhHant,
   ...scheduleZhHant,

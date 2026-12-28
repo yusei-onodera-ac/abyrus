@@ -73,7 +73,7 @@ function convertOne(src, overrideText, where) {
 // ---- UI messages
 const ja = (await load(path.join(i18n, 'ja.ts'), 'ja')).ja;
 const zhHans = (await load(path.join(i18n, 'zhHans.ts'), 'zhHans')).zhHans;
-const namespaces = readdirSync(path.join(i18n, 'ja')).map((f) => f.replace(/\.ts$/, ''));
+const namespaces = readdirSync(path.join(i18n, 'ja')).map((f) => f.replace(/\.ts$/, '')).sort();
 const files = new Map(); // path -> text
 const jaOrder = Object.keys(ja);
 const keys = [...jaOrder.filter((k) => k in zhHans), ...Object.keys(zhHans).filter((k) => !(k in ja))];
@@ -90,7 +90,7 @@ files.set(path.join(i18n, 'zhHant.ts'), uiBundle(namespaces));
 
 // ---- data tables
 const dataDir = path.join(i18n, 'data');
-const names = readdirSync(dataDir).filter((f) => f.endsWith('ZhHans.ts')).map((f) => f.replace(/ZhHans\.ts$/, ''));
+const names = readdirSync(dataDir).filter((f) => f.endsWith('ZhHans.ts')).map((f) => f.replace(/ZhHans\.ts$/, '')).sort();
 for (const name of names) {
   const mod = await load(path.join(dataDir, `${name}ZhHans.ts`), `data_${name}`);
   const source = mod[`${name}ZhHans`];
