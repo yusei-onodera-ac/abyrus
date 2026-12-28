@@ -18,6 +18,11 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - name: DEBUG show zh-hant regeneration diff
+        run: |
+          node tools/i18n/zh-hant.mjs || true
+          git --no-pager diff --stat
+          git --no-pager diff
       - run: npm run i18n:check
 
   functions-build:
